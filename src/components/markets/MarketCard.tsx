@@ -1,0 +1,114 @@
+import { Link } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { MusicToken, Artist } from '@/lib/types';
+import { formatNumber, formatPercent } from '@/lib/formatters';
+import { CheckCircle2 } from 'lucide-react';
+
+interface MarketCardProps {
+  market: MusicToken & { artists?: Artist };
+  onBuy?: (market: MusicToken) => void;
+  onBet?: (market: MusicToken) => void;
+}
+
+export function MarketCard({ market, onBuy, onBet }: MarketCardProps) {
+  const artist = market.artists;
+  const pricePositive = market.price_change_24h >= 0;
+
+  return (
+    <Card className="overflow-hidden hover:border-primary/40 transition-all group">
+      <CardContent className="p-0">
+        <div className="flex items-center gap-2 px-4 pt-3">
+          {market.is_hot && (
+            <Badge variant="outline" className="bg-warning/20 text-warning border-warning/30">
+              🔥 HOT
+            </Badge>
+          )}
+          {market.is_trending && (
+            <Badge variant="outline" className="bg-primary/20 text-primary border-primary/30">
+              📈 Trending
+            </Badge>
+          )}
+          {market.is_new && (
+            <Badge variant="outline" className="bg-purple-500/20 text-purple-400 border-purple-500/30">
+              🆕 Novo
+            </Badge>
+          )}
+          <span className="ml-auto text-muted-foreground text-xs">{market.category}</span>
+        </div>
+
+        <div className="flex items-center gap-3 p-4">
+          <div className="relative">
+            <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-2xl font-bold text-primary-foreground shadow-lg">
+              {artist?.name?.[0] || 'M'}
+            </div>
+            {artist?.verified && (
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
+                <CheckCircle2 className="w-3 h-3 text-white" />
+              </div>
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-foreground font-bold truncate">{market.title}</h3>
+            <p className="text-muted-foreground text-sm">{artist?.name}</p>
+          </div>
+          <div className="text-right">
+            <p className={`text-lg font-bold ${pricePositive ? 'text-primary' : 'text-destructive'}`}>
+              {formatPercent(market.price_change_24h)}
+            </p>
+            <p className="text-muted-foreground text-xs">24h</p>
+          </div>
+        </div>
+
+        <div className="px-4 pb-3">
+          <p className="text-foreground text-sm font-medium">{market.prediction_question}</p>
+        </div>
+
+        <div className="px-4 pb-3">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="flex-1 bg-secondary rounded-full h-2.5 overflow-hidden">
+              <div
+                className="bg-gradient-to-r from-primary to-primary/80 h-full transition-all"
+                style={{ width: `${market.yes_odds}%` }}
+              />
+            </div>
+          </div>
+          <div className="flex justify-between text-xs">
+            <span className="text-primary font-bold">SIM {market.yes_odds}%</span>
+            <span className="text-destructive font-bold">NÃO {market.no_odds}%</span>
+          </div>
+        </div>
+
+        <div className="flex gap-2 px-4 pb-3">
+          <Button
+            onClick={(e) => { e.preventDefault(); onBuy?.(market); }}
+            className="flex-1"
+            size="sm"
+          >
+            🎵 Comprar R$ {market.token_price.toFixed(2)}
+          </Button>
+          <Button
+            onClick={(e) => { e.preventDefault(); onBet?.(market); }}
+            variant="secondary"
+            size="sm"
+          >
+            📊 Bet
+          </Button>
+        </div>
+
+        <div className="bg-secondary/50 px-4 py-3 flex items-center justify-between text-xs">
+          <div className="flex items-center gap-4">
+            <span className="text-muted-foreground">
+              <span className="text-foreground font-medium">R$ {formatNumber(market.volume_24h)}</span> vol 24h
+            </span>
+            <span className="text-muted-foreground">
+              <span className="text-foreground font-medium">{market.holders_count}</span> holders
+            </span>
+          </div>
+          <span className="text-primary font-medium">{market.royalty_yield}</span>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

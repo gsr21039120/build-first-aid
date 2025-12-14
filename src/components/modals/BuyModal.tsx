@@ -1,0 +1,187 @@
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { MusicToken, Artist } from '@/lib/types';
+import { formatCurrency, formatNumber } from '@/lib/formatters';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { Minus, Plus } from 'lucide-react';
+
+interface BuyModalProps {
+  market: (MusicToken & { artists?: Artist }) | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function BuyModal({ market, open, onOpenChange }: BuyModalProps) {
+  const { user, profile, refreshProfile } = useAuth();
+  const [quantity, setQuantity] = useState(1);
+  const [loading, setLoading] = useState(false);
+
+  if (!market) return null;
+
+  const total = quantity * market.token_price;
+  const canAfford = (profile?.balance ?? 0) >= total;
+
+  const handleBuy = async () => {
+    if (!user) {
+      toast.error('Você precisa estar logado para comprar');
+      return;
+    }
+
+    if (!canAfford) {
+      toast.error('Saldo insuficiente');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { error: holdingError } = await supabase.from('user_holdings').insert({
+        user_id: user.id,
+        token_type: 'music',
+        music_token_id: market.id,
+        quantity,
+        purchase_price: market.token_price,
+      });
+
+      if (holdingError) throw holdingError;
+
+      const { error: transactionError } = await supabase.from('transactions').insert({
+        user_id: user.id,
+        transaction_type: 'buy',
+        token_type: 'music',
+        music_token_id: market.id,
+        amount: total,
+        quantity,
+        description: `Compra de ${quantity} token(s) de ${market.title}`,
+      });
+
+      if (transactionError) throw transactionError;
+
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({
+          balance: (profile?.balance ?? 0) - total,
+          total_invested: (profile?.total_invested ?? 0) + total,
+        })
+        .eq('user_id', user.id);
+
+      if (profileError) throw profileError;
+
+      await refreshProfile();
+      toast.success(`Compra realizada com sucesso! ${quantity} token(s) de ${market.title}`);
+      onOpenChange(false);
+      setQuantity(1);
+    } catch (error) {
+      console.error('Error buying:', error);
+      toast.error('Erro ao realizar compra. Tente novamente.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Comprar Token</DialogTitle>
+          <DialogDescription>
+            {market.title} - {market.artists?.name}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="flex items-center gap-4 p-4 bg-secondary rounded-lg">
+            <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-xl font-bold text-primary-foreground">
+              {market.artists?.name?.[0] || 'M'}
+            </div>
+            <div className="flex-1">
+              <p className="text-foreground font-medium">{market.title}</p>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">{market.category}</Badge>
+                <span className="text-primary font-bold">{market.royalty_yield}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 text-center text-sm">
+            <div className="bg-secondary rounded-lg p-2">
+              <p className="text-muted-foreground text-xs">Streams</p>
+              <p className="text-foreground font-bold">{formatNumber(market.spotify_plays)}</p>
+            </div>
+            <div className="bg-secondary rounded-lg p-2">
+              <p className="text-muted-foreground text-xs">Holders</p>
+              <p className="text-foreground font-bold">{market.holders_count}</p>
+            </div>
+            <div className="bg-secondary rounded-lg p-2">
+              <p className="text-muted-foreground text-xs">Royalty/mês</p>
+              <p className="text-primary font-bold">R$ {market.estimated_monthly_royalty.toFixed(2)}</p>
+            </div>
+          </div>
+
+          <div>
+            <Label>Quantidade</Label>
+            <div className="flex items-center gap-2 mt-1">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                disabled={quantity <= 1}
+              >
+                <Minus className="w-4 h-4" />
+              </Button>
+              <Input
+                type="number"
+                value={quantity}
+                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                className="text-center"
+                min={1}
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setQuantity(quantity + 1)}
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+
+          <div className="bg-secondary rounded-lg p-4 space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Preço unitário</span>
+              <span className="text-foreground">{formatCurrency(market.token_price)}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Quantidade</span>
+              <span className="text-foreground">{quantity}</span>
+            </div>
+            <div className="flex justify-between font-bold border-t border-border pt-2">
+              <span>Total</span>
+              <span className="text-primary">{formatCurrency(total)}</span>
+            </div>
+            <div className="flex justify-between text-xs">
+              <span className="text-muted-foreground">Seu saldo</span>
+              <span className={canAfford ? 'text-primary' : 'text-destructive'}>
+                {formatCurrency(profile?.balance ?? 0)}
+              </span>
+            </div>
+          </div>
+
+          <Button
+            onClick={handleBuy}
+            disabled={loading || !user || !canAfford}
+            className="w-full"
+          >
+            {loading ? 'Processando...' : !user ? 'Faça login para comprar' : !canAfford ? 'Saldo insuficiente' : 'Confirmar Compra'}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
