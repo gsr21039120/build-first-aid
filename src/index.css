@@ -1,29 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 0 0% 4%;
+    --background: 220 20% 4%;
     --foreground: 0 0% 98%;
 
-    --card: 0 0% 7%;
+    --card: 220 20% 7%;
     --card-foreground: 0 0% 98%;
 
-    --popover: 0 0% 7%;
+    --popover: 220 20% 7%;
     --popover-foreground: 0 0% 98%;
 
-    --primary: 160 84% 39%;
+    /* FF Primary - Electric Orange/Coral */
+    --primary: 24 95% 53%;
     --primary-foreground: 0 0% 0%;
 
-    --secondary: 0 0% 12%;
+    --secondary: 220 15% 12%;
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 64%;
+    --muted: 220 15% 15%;
+    --muted-foreground: 220 10% 55%;
 
-    --accent: 160 84% 39%;
-    --accent-foreground: 0 0% 0%;
+    /* Accent - Vibrant Purple */
+    --accent: 270 70% 55%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 98%;
@@ -34,50 +38,66 @@
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 0%;
 
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
-    --ring: 160 84% 39%;
+    /* Category Colors */
+    --music: 160 84% 39%;
+    --sports: 24 95% 53%;
+    --cinema: 270 70% 55%;
+    --games: 190 90% 50%;
+    --literature: 38 92% 50%;
+
+    --border: 220 15% 18%;
+    --input: 220 15% 18%;
+    --ring: 24 95% 53%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 0 0% 5%;
+    --sidebar-background: 220 20% 5%;
     --sidebar-foreground: 0 0% 90%;
-    --sidebar-primary: 160 84% 39%;
+    --sidebar-primary: 24 95% 53%;
     --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 12%;
+    --sidebar-accent: 220 15% 12%;
     --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 0 0% 15%;
-    --sidebar-ring: 160 84% 39%;
+    --sidebar-border: 220 15% 15%;
+    --sidebar-ring: 24 95% 53%;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(24 95% 53%), hsl(340 85% 55%));
+    --gradient-accent: linear-gradient(135deg, hsl(270 70% 55%), hsl(200 80% 55%));
+    --gradient-music: linear-gradient(135deg, hsl(160 84% 39%), hsl(180 70% 45%));
+    --gradient-sports: linear-gradient(135deg, hsl(24 95% 53%), hsl(45 95% 55%));
+    --gradient-cinema: linear-gradient(135deg, hsl(270 70% 55%), hsl(290 70% 60%));
+    --gradient-games: linear-gradient(135deg, hsl(190 90% 50%), hsl(220 80% 55%));
+    --gradient-literature: linear-gradient(135deg, hsl(38 92% 50%), hsl(25 90% 55%));
   }
 
   .dark {
-    --background: 0 0% 4%;
+    --background: 220 20% 4%;
     --foreground: 0 0% 98%;
 
-    --card: 0 0% 7%;
+    --card: 220 20% 7%;
     --card-foreground: 0 0% 98%;
 
-    --popover: 0 0% 7%;
+    --popover: 220 20% 7%;
     --popover-foreground: 0 0% 98%;
 
-    --primary: 160 84% 39%;
+    --primary: 24 95% 53%;
     --primary-foreground: 0 0% 0%;
 
-    --secondary: 0 0% 12%;
+    --secondary: 220 15% 12%;
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 64%;
+    --muted: 220 15% 15%;
+    --muted-foreground: 220 10% 55%;
 
-    --accent: 160 84% 39%;
-    --accent-foreground: 0 0% 0%;
+    --accent: 270 70% 55%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
-    --ring: 160 84% 39%;
+    --border: 220 15% 18%;
+    --input: 220 15% 18%;
+    --ring: 24 95% 53%;
   }
 }
 
@@ -88,21 +108,90 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', sans-serif;
   }
 }
 
 @layer utilities {
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-emerald-400;
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-primary);
+  }
+  
+  .text-gradient-accent {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-accent);
+  }
+  
+  .bg-gradient-primary {
+    background-image: var(--gradient-primary);
+  }
+
+  .bg-gradient-music {
+    background-image: var(--gradient-music);
+  }
+
+  .bg-gradient-sports {
+    background-image: var(--gradient-sports);
+  }
+
+  .bg-gradient-cinema {
+    background-image: var(--gradient-cinema);
+  }
+
+  .bg-gradient-games {
+    background-image: var(--gradient-games);
+  }
+
+  .bg-gradient-literature {
+    background-image: var(--gradient-literature);
   }
   
   .glass {
-    @apply bg-card/80 backdrop-blur-xl;
+    @apply bg-card/80 backdrop-blur-xl border border-border/50;
   }
   
   .glow-primary {
     box-shadow: 0 0 40px hsl(var(--primary) / 0.3);
+  }
+
+  .glow-accent {
+    box-shadow: 0 0 40px hsl(var(--accent) / 0.3);
+  }
+
+  .ff-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold;
+    background: var(--gradient-primary);
+    color: hsl(var(--primary-foreground));
+  }
+
+  .category-pill {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all;
+  }
+
+  .category-pill-music {
+    @apply bg-[hsl(var(--music))]/10 text-[hsl(var(--music))] hover:bg-[hsl(var(--music))]/20;
+  }
+
+  .category-pill-sports {
+    @apply bg-[hsl(var(--sports))]/10 text-[hsl(var(--sports))] hover:bg-[hsl(var(--sports))]/20;
+  }
+
+  .category-pill-cinema {
+    @apply bg-[hsl(var(--cinema))]/10 text-[hsl(var(--cinema))] hover:bg-[hsl(var(--cinema))]/20;
+  }
+
+  .category-pill-games {
+    @apply bg-[hsl(var(--games))]/10 text-[hsl(var(--games))] hover:bg-[hsl(var(--games))]/20;
+  }
+
+  .category-pill-literature {
+    @apply bg-[hsl(var(--literature))]/10 text-[hsl(var(--literature))] hover:bg-[hsl(var(--literature))]/20;
   }
 }
 
@@ -124,4 +213,18 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground));
+}
+
+/* FF Token Animation */
+@keyframes ff-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px hsl(var(--primary) / 0);
+  }
+}
+
+.ff-pulse {
+  animation: ff-pulse 2s ease-in-out infinite;
 }
