@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Header } from '@/components/layout/Header';
 import { CatalogCard } from '@/components/markets/CatalogCard';
 import { supabase } from '@/integrations/supabase/client';
 import { CatalogToken } from '@/lib/types';
@@ -19,7 +18,6 @@ export default function Catalogs() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
       <main className="max-w-7xl mx-auto px-4 py-8">
         <h1 className="text-3xl font-bold text-foreground mb-2">Catálogos</h1>
         <p className="text-muted-foreground mb-8">Invista em cestas diversificadas de artistas</p>

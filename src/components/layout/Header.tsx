@@ -4,7 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
 import { formatCurrency } from '@/lib/formatters';
-import { Search, Menu, X } from 'lucide-react';
+import { Search, Menu, X, Power } from 'lucide-react';
+
+interface HeaderProps {
+  maintenanceMode: boolean;
+  onToggleMaintenance: () => void;
+}
 
 const navItems = [
   { path: '/', label: 'Markets', icon: '📊' },
@@ -13,7 +18,7 @@ const navItems = [
   { path: '/portfolio', label: 'Portfólio', icon: '📈' },
 ];
 
-export function Header() {
+export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
@@ -57,6 +62,16 @@ export function Header() {
                 className="bg-transparent border-0 text-foreground text-sm w-48 h-auto p-0 focus-visible:ring-0"
               />
             </div>
+
+            <Button
+              onClick={onToggleMaintenance}
+              variant={maintenanceMode ? "destructive" : "outline"}
+              size="sm"
+              className="gap-2"
+            >
+              <Power className="w-4 h-4" />
+              {maintenanceMode ? 'Ligado' : 'Desligado'}
+            </Button>
 
             {user ? (
               <>
