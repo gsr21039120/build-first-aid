@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Header } from '@/components/layout/Header';
 import { MarketCard } from '@/components/markets/MarketCard';
 import { BuyModal } from '@/components/modals/BuyModal';
 import { BetModal } from '@/components/modals/BetModal';
@@ -39,7 +38,6 @@ export default function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
       
       <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Hero */}

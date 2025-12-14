@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Header } from '@/components/layout/Header';
 import { ArtistCard } from '@/components/artists/ArtistCard';
 import { supabase } from '@/integrations/supabase/client';
 import { Artist } from '@/lib/types';
@@ -19,7 +18,6 @@ export default function Artists() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
       <main className="max-w-7xl mx-auto px-4 py-8">
         <h1 className="text-3xl font-bold text-foreground mb-2">Artistas</h1>
         <p className="text-muted-foreground mb-8">Conheça os artistas disponíveis na plataforma</p>
