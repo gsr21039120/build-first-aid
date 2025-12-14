@@ -1,16 +1,31 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Music, Trophy, Film, Gamepad2, BookOpen, TrendingUp, Flame, ArrowRight, Zap, Shield, Coins } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { FFTokenDisplay } from '@/components/ff/FFTokenBadge';
+import { CategorySelector } from '@/components/categories/CategorySelector';
 import { MarketCard } from '@/components/markets/MarketCard';
 import { BuyModal } from '@/components/modals/BuyModal';
 import { BetModal } from '@/components/modals/BetModal';
 import { supabase } from '@/integrations/supabase/client';
-import { MusicToken, Artist } from '@/lib/types';
+import { MusicToken, Artist, AssetCategory, CATEGORY_CONFIG } from '@/lib/types';
 import { formatNumber, formatCurrency } from '@/lib/formatters';
 
 type MarketWithArtist = MusicToken & { artists: Artist };
 
+const categoryIcons = {
+  music: Music,
+  sports: Trophy,
+  cinema: Film,
+  games: Gamepad2,
+  literature: BookOpen,
+};
+
 export default function Index() {
   const [markets, setMarkets] = useState<MarketWithArtist[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState<AssetCategory | null>(null);
   const [selectedMarket, setSelectedMarket] = useState<MarketWithArtist | null>(null);
   const [buyModalOpen, setBuyModalOpen] = useState(false);
   const [betModalOpen, setBetModalOpen] = useState(false);
@@ -30,54 +45,163 @@ export default function Index() {
   }, []);
 
   const stats = {
-    totalTracks: markets.length,
-    totalInvestors: markets.reduce((acc, m) => acc + m.holders_count, 0),
-    totalVolume: markets.reduce((acc, m) => acc + m.total_volume, 0),
-    totalRoyalties: 890000,
+    totalAssets: markets.length + 24, // Including other categories (simulated)
+    totalInvestors: markets.reduce((acc, m) => acc + m.holders_count, 0) + 5420,
+    totalVolume: markets.reduce((acc, m) => acc + m.total_volume, 0) + 2500000,
+    ffTokenPrice: 1.25,
   };
 
   return (
     <div className="min-h-screen bg-background">
-      
       <main className="max-w-7xl mx-auto px-4 py-8">
-        {/* Hero */}
-        <section className="mb-12">
-          <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-2 mb-6">
-            <span className="w-2 h-2 bg-primary rounded-full animate-pulse-glow" />
-            <span className="text-primary text-sm font-medium">Nova era de investimentos musicais</span>
-          </div>
-          
-          <h1 className="text-4xl md:text-5xl font-black text-foreground leading-tight mb-4">
-            Invista nas músicas<br />que você ama
-          </h1>
-          
-          <p className="text-muted-foreground text-lg mb-8 max-w-lg">
-            Compre frações de direitos autorais, receba royalties mensais e acompanhe seus investimentos em tempo real.
-          </p>
+        {/* Hero Section */}
+        <section className="mb-16">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-secondary via-card to-secondary border border-border p-8 md:p-12">
+            {/* Background decoration */}
+            <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-primary opacity-10 blur-3xl rounded-full -translate-y-1/2 translate-x-1/2" />
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent opacity-10 blur-3xl rounded-full translate-y-1/2 -translate-x-1/2" />
+            
+            <div className="relative z-10">
+              <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-2 mb-6">
+                <Flame className="w-4 h-4 text-primary animate-pulse" />
+                <span className="text-primary text-sm font-medium">Powered by FF Token</span>
+              </div>
+              
+              <h1 className="font-display text-4xl md:text-6xl font-bold text-foreground leading-tight mb-4">
+                Invista no <span className="text-gradient">Show Business</span>
+              </h1>
+              
+              <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-2xl">
+                Música, Esportes, Cinema, Games e Literatura. 
+                Compre frações de ativos, aposte em resultados e ganhe com o sucesso dos seus favoritos.
+              </p>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-card rounded-xl p-4 border border-border">
-              <p className="text-2xl font-black text-foreground">{stats.totalTracks}</p>
-              <p className="text-muted-foreground text-xs">MÚSICAS TOKENIZADAS</p>
-            </div>
-            <div className="bg-card rounded-xl p-4 border border-border">
-              <p className="text-2xl font-black text-foreground">{formatNumber(stats.totalInvestors)}</p>
-              <p className="text-muted-foreground text-xs">INVESTIDORES</p>
-            </div>
-            <div className="bg-card rounded-xl p-4 border border-border">
-              <p className="text-2xl font-black text-foreground">{formatCurrency(stats.totalVolume)}</p>
-              <p className="text-muted-foreground text-xs">VOLUME</p>
-            </div>
-            <div className="bg-card rounded-xl p-4 border border-border">
-              <p className="text-2xl font-black text-foreground">{formatCurrency(stats.totalRoyalties)}</p>
-              <p className="text-muted-foreground text-xs">ROYALTIES</p>
+              {/* Category Quick Access */}
+              <div className="flex flex-wrap gap-3 mb-8">
+                {CATEGORY_CONFIG.map((cat) => {
+                  const Icon = categoryIcons[cat.id];
+                  return (
+                    <Link
+                      key={cat.id}
+                      to={`/${cat.id}`}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/50 border border-border hover:border-${cat.color}/50 transition-all group`}
+                    >
+                      <Icon className={`w-4 h-4 text-${cat.color}`} />
+                      <span className="text-sm font-medium text-foreground group-hover:text-${cat.color}">
+                        {cat.name}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap gap-4">
+                <Button size="lg" className="bg-gradient-primary hover:opacity-90 text-primary-foreground font-semibold">
+                  <Flame className="w-5 h-5 mr-2" />
+                  Começar a Investir
+                </Button>
+                <Button size="lg" variant="outline" className="border-border">
+                  <ArrowRight className="w-5 h-5 mr-2" />
+                  Ver Oportunidades
+                </Button>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Markets */}
+        {/* Stats Section */}
+        <section className="mb-12">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Card className="bg-card border-border">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Coins className="w-5 h-5 text-primary" />
+                  </div>
+                </div>
+                <p className="text-3xl font-display font-bold text-foreground">{stats.totalAssets}</p>
+                <p className="text-muted-foreground text-sm">Ativos Tokenizados</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-card border-border">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                    <Shield className="w-5 h-5 text-accent" />
+                  </div>
+                </div>
+                <p className="text-3xl font-display font-bold text-foreground">{formatNumber(stats.totalInvestors)}</p>
+                <p className="text-muted-foreground text-sm">Investidores Ativos</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-card border-border">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
+                    <TrendingUp className="w-5 h-5 text-success" />
+                  </div>
+                </div>
+                <p className="text-3xl font-display font-bold text-foreground">{formatCurrency(stats.totalVolume)}</p>
+                <p className="text-muted-foreground text-sm">Volume Total</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-card border-border">
+              <CardContent className="p-6">
+                <FFTokenDisplay 
+                  amount={stats.ffTokenPrice} 
+                  label="FF Token"
+                  trend={2.45}
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+
+        {/* Features */}
+        <section className="mb-12">
+          <div className="grid md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-2xl bg-gradient-to-br from-music/10 to-transparent border border-music/20">
+              <Zap className="w-8 h-8 text-music mb-4" />
+              <h3 className="font-display font-bold text-lg text-foreground mb-2">Invest</h3>
+              <p className="text-muted-foreground text-sm">
+                Compre frações de direitos autorais, contratos futuros e royalties de artistas, atletas e criadores.
+              </p>
+            </div>
+            
+            <div className="p-6 rounded-2xl bg-gradient-to-br from-sports/10 to-transparent border border-sports/20">
+              <TrendingUp className="w-8 h-8 text-sports mb-4" />
+              <h3 className="font-display font-bold text-lg text-foreground mb-2">Bet</h3>
+              <p className="text-muted-foreground text-sm">
+                Aposte em resultados: streams, bilheteria, vendas, performance esportiva e mais.
+              </p>
+            </div>
+            
+            <div className="p-6 rounded-2xl bg-gradient-to-br from-cinema/10 to-transparent border border-cinema/20">
+              <Coins className="w-8 h-8 text-cinema mb-4" />
+              <h3 className="font-display font-bold text-lg text-foreground mb-2">Earn</h3>
+              <p className="text-muted-foreground text-sm">
+                Ganhe FF Tokens com staking, pools de liquidez e nosso programa Learn-to-Earn.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Hot Markets */}
         <section>
-          <h2 className="text-2xl font-bold text-foreground mb-6">Markets em Alta</h2>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-foreground">Markets em Alta</h2>
+              <p className="text-muted-foreground">Os ativos mais negociados nas últimas 24h</p>
+            </div>
+            <CategorySelector 
+              selected={selectedCategory} 
+              onChange={setSelectedCategory}
+            />
+          </div>
+          
           {loading ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3].map((i) => (
@@ -86,16 +210,28 @@ export default function Index() {
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {markets.map((market) => (
-                <MarketCard
-                  key={market.id}
-                  market={market}
-                  onBuy={(m) => { setSelectedMarket(m as MarketWithArtist); setBuyModalOpen(true); }}
-                  onBet={(m) => { setSelectedMarket(m as MarketWithArtist); setBetModalOpen(true); }}
-                />
-              ))}
+              {markets
+                .filter(m => !selectedCategory || selectedCategory === 'music')
+                .slice(0, 6)
+                .map((market) => (
+                  <MarketCard
+                    key={market.id}
+                    market={market}
+                    onBuy={(m) => { setSelectedMarket(m as MarketWithArtist); setBuyModalOpen(true); }}
+                    onBet={(m) => { setSelectedMarket(m as MarketWithArtist); setBetModalOpen(true); }}
+                  />
+                ))}
             </div>
           )}
+          
+          <div className="flex justify-center mt-8">
+            <Link to="/music">
+              <Button variant="outline" size="lg" className="border-border">
+                Ver Todos os Markets
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+          </div>
         </section>
       </main>
 
