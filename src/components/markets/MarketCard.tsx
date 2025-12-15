@@ -1,18 +1,19 @@
-import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { MusicToken, Artist } from '@/lib/types';
 import { formatNumber, formatPercent } from '@/lib/formatters';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ShoppingBag, Coins } from 'lucide-react';
 
 interface MarketCardProps {
   market: MusicToken & { artists?: Artist };
   onBuy?: (market: MusicToken) => void;
   onBet?: (market: MusicToken) => void;
+  onStore?: (market: MusicToken) => void;
+  onStake?: (market: MusicToken) => void;
 }
 
-export function MarketCard({ market, onBuy, onBet }: MarketCardProps) {
+export function MarketCard({ market, onBuy, onBet, onStore, onStake }: MarketCardProps) {
   const artist = market.artists;
   const pricePositive = market.price_change_24h >= 0;
 
@@ -38,11 +39,20 @@ export function MarketCard({ market, onBuy, onBet }: MarketCardProps) {
           <span className="ml-auto text-muted-foreground text-xs">{market.category}</span>
         </div>
 
+        {/* Artist Photo + Info */}
         <div className="flex items-center gap-3 p-4">
           <div className="relative">
-            <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-2xl font-bold text-primary-foreground shadow-lg">
-              {artist?.name?.[0] || 'M'}
-            </div>
+            {artist?.image_url ? (
+              <img 
+                src={artist.image_url} 
+                alt={artist.name}
+                className="w-14 h-14 rounded-xl object-cover shadow-lg"
+              />
+            ) : (
+              <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-2xl font-bold text-primary-foreground shadow-lg">
+                {artist?.name?.[0] || 'M'}
+              </div>
+            )}
             {artist?.verified && (
               <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
                 <CheckCircle2 className="w-3 h-3 text-white" />
@@ -51,7 +61,10 @@ export function MarketCard({ market, onBuy, onBet }: MarketCardProps) {
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="text-foreground font-bold truncate">{market.title}</h3>
-            <p className="text-muted-foreground text-sm">{artist?.name}</p>
+            <p className="text-muted-foreground text-sm flex items-center gap-1">
+              {artist?.name}
+              {artist?.verified && <CheckCircle2 className="w-3 h-3 text-blue-500" />}
+            </p>
           </div>
           <div className="text-right">
             <p className={`text-lg font-bold ${pricePositive ? 'text-primary' : 'text-destructive'}`}>
@@ -80,13 +93,14 @@ export function MarketCard({ market, onBuy, onBet }: MarketCardProps) {
           </div>
         </div>
 
-        <div className="flex gap-2 px-4 pb-3">
+        {/* Action Buttons - Buy, Bet, Store, Stake */}
+        <div className="grid grid-cols-4 gap-1 px-4 pb-3">
           <Button
             onClick={(e) => { e.preventDefault(); onBuy?.(market); }}
             className="flex-1"
             size="sm"
           >
-            🎵 Comprar R$ {market.token_price.toFixed(2)}
+            🎵 R$ {market.token_price.toFixed(0)}
           </Button>
           <Button
             onClick={(e) => { e.preventDefault(); onBet?.(market); }}
@@ -94,6 +108,22 @@ export function MarketCard({ market, onBuy, onBet }: MarketCardProps) {
             size="sm"
           >
             📊 Bet
+          </Button>
+          <Button
+            onClick={(e) => { e.preventDefault(); onStore?.(market); }}
+            variant="outline"
+            size="sm"
+            className="gap-1"
+          >
+            <ShoppingBag className="w-3 h-3" />
+          </Button>
+          <Button
+            onClick={(e) => { e.preventDefault(); onStake?.(market); }}
+            variant="outline"
+            size="sm"
+            className="gap-1"
+          >
+            <Coins className="w-3 h-3" />
           </Button>
         </div>
 

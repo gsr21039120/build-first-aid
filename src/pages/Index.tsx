@@ -219,6 +219,8 @@ export default function Index() {
                     market={market}
                     onBuy={(m) => { setSelectedMarket(m as MarketWithArtist); setBuyModalOpen(true); }}
                     onBet={(m) => { setSelectedMarket(m as MarketWithArtist); setBetModalOpen(true); }}
+                    onStore={(m) => { /* TODO: Navigate to store */ }}
+                    onStake={(m) => { /* TODO: Navigate to stake */ }}
                   />
                 ))}
             </div>
