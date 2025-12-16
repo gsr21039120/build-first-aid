@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Music, Trophy, Film, Gamepad2, BookOpen, TrendingUp, Flame, ArrowRight, Zap, Shield, Coins } from 'lucide-react';
+import { Music, Trophy, Film, Gamepad2, BookOpen, TrendingUp, Flame, ArrowRight, Zap, Shield, Coins, Clock, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { FFTokenDisplay } from '@/components/ff/FFTokenBadge';
 import { CategorySelector } from '@/components/categories/CategorySelector';
 import { MarketCard } from '@/components/markets/MarketCard';
@@ -13,6 +14,25 @@ import { MusicToken, Artist, AssetCategory, CATEGORY_CONFIG } from '@/lib/types'
 import { formatNumber, formatCurrency } from '@/lib/formatters';
 
 type MarketWithArtist = MusicToken & { artists: Artist };
+
+const upcomingReleases = [
+  {
+    id: 1,
+    title: 'MR (Album)',
+    artist: 'YUNK VINO',
+    type: 'Álbum',
+    category: 'trap',
+    imageUrl: 'https://i.scdn.co/image/ab6761610000e5eb8e3d8d42a49d9cdc84ad0bfb',
+  },
+  {
+    id: 2,
+    title: 'TURNÊ 10 ANOS',
+    artist: 'RECAYD MOB',
+    type: 'Bilheteria',
+    category: 'trap',
+    imageUrl: 'https://i.scdn.co/image/ab6761610000e5eb5e0f7bea0c7a3c5e8d4f2a1b',
+  },
+];
 
 const categoryIcons = {
   music: Music,
@@ -68,7 +88,7 @@ export default function Index() {
               </div>
               
               <h1 className="font-display text-4xl md:text-6xl font-bold text-foreground leading-tight mb-4">
-                Invista no <span className="text-gradient">Show Business</span>
+                Acredite no <span className="text-gradient">Show Business</span>
               </h1>
               
               <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-2xl">
@@ -186,6 +206,62 @@ export default function Index() {
                 Ganhe FF Tokens com staking, pools de liquidez e nosso programa Learn-to-Earn.
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* Coming Soon Section */}
+        <section className="mb-12">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-2">
+              <Clock className="w-4 h-4 text-primary animate-pulse" />
+              <span className="text-primary text-sm font-medium">LANÇAMENTOS</span>
+            </div>
+            <h2 className="font-display text-2xl font-bold text-foreground">Em Breve</h2>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-4">
+            {upcomingReleases.map((release) => (
+              <Card key={release.id} className="bg-card border-border overflow-hidden group hover:border-primary/50 transition-all">
+                <CardContent className="p-0">
+                  <div className="flex items-center gap-4 p-4">
+                    <div className="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
+                      {release.imageUrl ? (
+                        <img 
+                          src={release.imageUrl} 
+                          alt={release.artist}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-secondary flex items-center justify-center">
+                          <Music className="w-8 h-8 text-muted-foreground" />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                    </div>
+                    
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Badge variant="outline" className="border-primary/50 text-primary text-xs">
+                          {release.type}
+                        </Badge>
+                        <Badge variant="secondary" className="text-xs">
+                          {release.category.toUpperCase()}
+                        </Badge>
+                      </div>
+                      <h3 className="font-display font-bold text-foreground truncate">{release.title}</h3>
+                      <p className="text-muted-foreground text-sm">{release.artist}</p>
+                    </div>
+                    
+                    <div className="flex-shrink-0">
+                      <div className="flex items-center gap-1 text-muted-foreground text-sm">
+                        <Calendar className="w-4 h-4" />
+                        <span>Em breve</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </section>
 
