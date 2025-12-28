@@ -12,36 +12,31 @@ import { BetModal } from '@/components/modals/BetModal';
 import { supabase } from '@/integrations/supabase/client';
 import { MusicToken, Artist, AssetCategory, CATEGORY_CONFIG } from '@/lib/types';
 import { formatNumber, formatCurrency } from '@/lib/formatters';
-
-type MarketWithArtist = MusicToken & { artists: Artist };
-
-const upcomingReleases = [
-  {
-    id: 1,
-    title: 'MR (Album)',
-    artist: 'YUNK VINO',
-    type: 'Álbum',
-    category: 'trap',
-    imageUrl: 'https://i.scdn.co/image/ab6761610000e5eb8e3d8d42a49d9cdc84ad0bfb',
-  },
-  {
-    id: 2,
-    title: 'TURNÊ 10 ANOS',
-    artist: 'RECAYD MOB',
-    type: 'Bilheteria',
-    category: 'trap',
-    imageUrl: 'https://i.scdn.co/image/ab6761610000e5eb5e0f7bea0c7a3c5e8d4f2a1b',
-  },
-];
-
+type MarketWithArtist = MusicToken & {
+  artists: Artist;
+};
+const upcomingReleases = [{
+  id: 1,
+  title: 'MR (Album)',
+  artist: 'YUNK VINO',
+  type: 'Álbum',
+  category: 'trap',
+  imageUrl: 'https://i.scdn.co/image/ab6761610000e5eb8e3d8d42a49d9cdc84ad0bfb'
+}, {
+  id: 2,
+  title: 'TURNÊ 10 ANOS',
+  artist: 'RECAYD MOB',
+  type: 'Bilheteria',
+  category: 'trap',
+  imageUrl: 'https://i.scdn.co/image/ab6761610000e5eb5e0f7bea0c7a3c5e8d4f2a1b'
+}];
 const categoryIcons = {
   music: Music,
   sports: Trophy,
   cinema: Film,
   games: Gamepad2,
-  literature: BookOpen,
+  literature: BookOpen
 };
-
 export default function Index() {
   const [markets, setMarkets] = useState<MarketWithArtist[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,30 +44,28 @@ export default function Index() {
   const [selectedMarket, setSelectedMarket] = useState<MarketWithArtist | null>(null);
   const [buyModalOpen, setBuyModalOpen] = useState(false);
   const [betModalOpen, setBetModalOpen] = useState(false);
-
   useEffect(() => {
     async function fetchMarkets() {
-      const { data } = await supabase
-        .from('music_tokens')
-        .select('*, artists(*)')
-        .order('is_hot', { ascending: false })
-        .order('volume_24h', { ascending: false });
-      
+      const {
+        data
+      } = await supabase.from('music_tokens').select('*, artists(*)').order('is_hot', {
+        ascending: false
+      }).order('volume_24h', {
+        ascending: false
+      });
       if (data) setMarkets(data as MarketWithArtist[]);
       setLoading(false);
     }
     fetchMarkets();
   }, []);
-
   const stats = {
-    totalAssets: markets.length + 24, // Including other categories (simulated)
+    totalAssets: markets.length + 24,
+    // Including other categories (simulated)
     totalInvestors: markets.reduce((acc, m) => acc + m.holders_count, 0) + 5420,
     totalVolume: markets.reduce((acc, m) => acc + m.total_volume, 0) + 2500000,
-    ffTokenPrice: 1.25,
+    ffTokenPrice: 1.25
   };
-
-  return (
-    <div className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-background">
       <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Hero Section */}
         <section className="mb-16">
@@ -81,7 +74,7 @@ export default function Index() {
             <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-primary opacity-10 blur-3xl rounded-full -translate-y-1/2 translate-x-1/2" />
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent opacity-10 blur-3xl rounded-full translate-y-1/2 -translate-x-1/2" />
             
-            <div className="relative z-10">
+            <div className="relative z-10 text-accent-foreground">
               <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-2 mb-6">
                 <Flame className="w-4 h-4 text-primary animate-pulse" />
                 <span className="text-primary text-sm font-medium">Powered by FF Token</span>
@@ -98,21 +91,15 @@ export default function Index() {
 
               {/* Category Quick Access */}
               <div className="flex flex-wrap gap-3 mb-8">
-                {CATEGORY_CONFIG.map((cat) => {
-                  const Icon = categoryIcons[cat.id];
-                  return (
-                    <Link
-                      key={cat.id}
-                      to={`/${cat.id}`}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/50 border border-border hover:border-${cat.color}/50 transition-all group`}
-                    >
+                {CATEGORY_CONFIG.map(cat => {
+                const Icon = categoryIcons[cat.id];
+                return <Link key={cat.id} to={`/${cat.id}`} className={`flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/50 border border-border hover:border-${cat.color}/50 transition-all group`}>
                       <Icon className={`w-4 h-4 text-${cat.color}`} />
                       <span className="text-sm font-medium text-foreground group-hover:text-${cat.color}">
                         {cat.name}
                       </span>
-                    </Link>
-                  );
-                })}
+                    </Link>;
+              })}
               </div>
 
               <div className="flex flex-wrap gap-4">
@@ -170,11 +157,7 @@ export default function Index() {
             
             <Card className="bg-card border-border">
               <CardContent className="p-6">
-                <FFTokenDisplay 
-                  amount={stats.ffTokenPrice} 
-                  label="FF Token"
-                  trend={2.45}
-                />
+                <FFTokenDisplay amount={stats.ffTokenPrice} label="FF Token" trend={2.45} />
               </CardContent>
             </Card>
           </div>
@@ -220,22 +203,13 @@ export default function Index() {
           </div>
           
           <div className="grid md:grid-cols-2 gap-4">
-            {upcomingReleases.map((release) => (
-              <Card key={release.id} className="bg-card border-border overflow-hidden group hover:border-primary/50 transition-all">
+            {upcomingReleases.map(release => <Card key={release.id} className="bg-card border-border overflow-hidden group hover:border-primary/50 transition-all">
                 <CardContent className="p-0">
                   <div className="flex items-center gap-4 p-4">
                     <div className="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
-                      {release.imageUrl ? (
-                        <img 
-                          src={release.imageUrl} 
-                          alt={release.artist}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-secondary flex items-center justify-center">
+                      {release.imageUrl ? <img src={release.imageUrl} alt={release.artist} className="w-full h-full object-cover group-hover:scale-105 transition-transform" /> : <div className="w-full h-full bg-secondary flex items-center justify-center">
                           <Music className="w-8 h-8 text-muted-foreground" />
-                        </div>
-                      )}
+                        </div>}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                     </div>
                     
@@ -260,8 +234,7 @@ export default function Index() {
                     </div>
                   </div>
                 </CardContent>
-              </Card>
-            ))}
+              </Card>)}
           </div>
         </section>
 
@@ -272,35 +245,20 @@ export default function Index() {
               <h2 className="font-display text-2xl font-bold text-foreground">Markets em Alta</h2>
               <p className="text-muted-foreground">Os ativos mais negociados nas últimas 24h</p>
             </div>
-            <CategorySelector 
-              selected={selectedCategory} 
-              onChange={setSelectedCategory}
-            />
+            <CategorySelector selected={selectedCategory} onChange={setSelectedCategory} />
           </div>
           
-          {loading ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-card rounded-xl h-80 animate-pulse border border-border" />
-              ))}
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {markets
-                .filter(m => !selectedCategory || selectedCategory === 'music')
-                .slice(0, 6)
-                .map((market) => (
-                  <MarketCard
-                    key={market.id}
-                    market={market}
-                    onBuy={(m) => { setSelectedMarket(m as MarketWithArtist); setBuyModalOpen(true); }}
-                    onBet={(m) => { setSelectedMarket(m as MarketWithArtist); setBetModalOpen(true); }}
-                    onStore={(m) => { /* TODO: Navigate to store */ }}
-                    onStake={(m) => { /* TODO: Navigate to stake */ }}
-                  />
-                ))}
-            </div>
-          )}
+          {loading ? <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[1, 2, 3].map(i => <div key={i} className="bg-card rounded-xl h-80 animate-pulse border border-border" />)}
+            </div> : <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {markets.filter(m => !selectedCategory || selectedCategory === 'music').slice(0, 6).map(market => <MarketCard key={market.id} market={market} onBuy={m => {
+            setSelectedMarket(m as MarketWithArtist);
+            setBuyModalOpen(true);
+          }} onBet={m => {
+            setSelectedMarket(m as MarketWithArtist);
+            setBetModalOpen(true);
+          }} onStore={m => {/* TODO: Navigate to store */}} onStake={m => {/* TODO: Navigate to stake */}} />)}
+            </div>}
           
           <div className="flex justify-center mt-8">
             <Link to="/music">
@@ -315,6 +273,5 @@ export default function Index() {
 
       <BuyModal market={selectedMarket} open={buyModalOpen} onOpenChange={setBuyModalOpen} />
       <BetModal market={selectedMarket} open={betModalOpen} onOpenChange={setBetModalOpen} />
-    </div>
-  );
+    </div>;
 }
