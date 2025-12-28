@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Music, Trophy, Film, Gamepad2, BookOpen, TrendingUp, Flame, ArrowRight, Zap, Shield, Coins, Clock, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -38,6 +38,7 @@ const categoryIcons = {
   literature: BookOpen
 };
 export default function Index() {
+  const navigate = useNavigate();
   const [markets, setMarkets] = useState<MarketWithArtist[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<AssetCategory | null>(null);
@@ -257,7 +258,7 @@ export default function Index() {
           }} onBet={m => {
             setSelectedMarket(m as MarketWithArtist);
             setBetModalOpen(true);
-          }} onStore={m => {/* TODO: Navigate to store */}} onStake={m => {/* TODO: Navigate to stake */}} />)}
+          }} onStore={() => navigate('/store')} onStake={() => navigate('/stake')} />)}
             </div>}
           
           <div className="flex justify-center mt-8">
