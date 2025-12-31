@@ -11,7 +11,7 @@ import { BuyModal } from '@/components/modals/BuyModal';
 import { BetModal } from '@/components/modals/BetModal';
 import { supabase } from '@/integrations/supabase/client';
 import { MusicToken, Artist, AssetCategory, CATEGORY_CONFIG } from '@/lib/types';
-import { formatNumber, formatCurrency } from '@/lib/formatters';
+import { formatNumber, formatCurrency, formatCurrencyNoDecimals } from '@/lib/formatters';
 type MarketWithArtist = MusicToken & {
   artists: Artist;
 };
@@ -29,6 +29,13 @@ const upcomingReleases = [{
   type: 'Bilheteria',
   category: 'trap',
   imageUrl: 'https://i.scdn.co/image/ab6761610000e5eb5e0f7bea0c7a3c5e8d4f2a1b'
+}, {
+  id: 3,
+  title: 'CATÁLOGO DEREK',
+  artist: 'DEREK',
+  type: 'Catálogo',
+  category: 'trap',
+  imageUrl: '/covers/paparazzi.jpg'
 }];
 const categoryIcons = {
   music: Music,
@@ -64,7 +71,10 @@ export default function Index() {
     // Including other categories (simulated)
     totalInvestors: markets.reduce((acc, m) => acc + m.holders_count, 0) + 5420,
     totalVolume: markets.reduce((acc, m) => acc + m.total_volume, 0) + 2500000,
-    ffTokenPrice: 1.25
+    ffTokenBRL: 28.00,
+    ffTokenBRLTrend: 24.5,
+    ffTokenUSD: 5.18,
+    ffTokenUSDTrend: 5
   };
   return <div className="min-h-screen bg-background">
       <main className="max-w-7xl mx-auto px-4 py-8">
@@ -82,7 +92,7 @@ export default function Index() {
               </div>
               
               <h1 className="font-display text-4xl md:text-6xl font-bold text-foreground leading-tight mb-4">
-                Acredite no <span className="text-gradient">Show Business</span>
+                Acredite na <span className="text-gradient">Arte</span>
               </h1>
               
               <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-2xl">
@@ -151,14 +161,19 @@ export default function Index() {
                     <TrendingUp className="w-5 h-5 text-success" />
                   </div>
                 </div>
-                <p className="text-3xl font-display font-bold text-foreground">{formatCurrency(stats.totalVolume)}</p>
+                <p className="text-3xl font-display font-bold text-foreground">{formatCurrencyNoDecimals(stats.totalVolume)}</p>
                 <p className="text-muted-foreground text-sm">Volume Total</p>
               </CardContent>
             </Card>
             
             <Card className="bg-card border-border">
               <CardContent className="p-6">
-                <FFTokenDisplay amount={stats.ffTokenPrice} label="FF Token" trend={2.45} />
+                <FFTokenDisplay 
+                  brlPrice={stats.ffTokenBRL} 
+                  brlTrend={stats.ffTokenBRLTrend}
+                  usdPrice={stats.ffTokenUSD}
+                  usdTrend={stats.ffTokenUSDTrend}
+                />
               </CardContent>
             </Card>
           </div>
