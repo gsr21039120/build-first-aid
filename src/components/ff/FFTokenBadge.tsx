@@ -29,12 +29,55 @@ export function FFTokenBadge({ amount, size = 'md', showIcon = true }: FFTokenBa
 }
 
 interface FFTokenDisplayProps {
-  amount: number;
+  brlPrice?: number;
+  brlTrend?: number;
+  usdPrice?: number;
+  usdTrend?: number;
+  // Legacy props for backward compatibility
+  amount?: number;
   label?: string;
   trend?: number;
 }
 
-export function FFTokenDisplay({ amount, label, trend }: FFTokenDisplayProps) {
+export function FFTokenDisplay({ brlPrice, brlTrend, usdPrice, usdTrend, amount, label, trend }: FFTokenDisplayProps) {
+  // New dual-currency display
+  if (brlPrice !== undefined && usdPrice !== undefined) {
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center ff-pulse">
+            <span className="text-xs font-bold text-primary-foreground">FF</span>
+          </div>
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2">
+              <span className="text-lg font-bold text-foreground">
+                {brlPrice.toFixed(2)}
+              </span>
+              <span className="text-xs text-muted-foreground">FF / BRL</span>
+              {brlTrend !== undefined && (
+                <span className={`text-xs font-medium ${brlTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
+                  {brlTrend >= 0 ? '+' : ''}{brlTrend}%
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                {usdPrice.toFixed(2)}
+              </span>
+              <span className="text-xs text-muted-foreground">FF / USD</span>
+              {usdTrend !== undefined && (
+                <span className={`text-xs font-medium ${usdTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
+                  {usdTrend >= 0 ? '+' : ''}{usdTrend}%
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Legacy single-value display
   return (
     <div className="flex flex-col">
       {label && (
@@ -48,7 +91,7 @@ export function FFTokenDisplay({ amount, label, trend }: FFTokenDisplayProps) {
         </div>
         <div className="flex flex-col">
           <span className="text-xl font-bold text-foreground">
-            {formatNumber(amount)}
+            {formatNumber(amount ?? 0)}
           </span>
           {trend !== undefined && (
             <span className={`text-xs font-medium ${trend >= 0 ? 'text-success' : 'text-destructive'}`}>

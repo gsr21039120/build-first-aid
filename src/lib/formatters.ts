@@ -4,10 +4,22 @@ export const formatNumber = (num: number): string => {
   return num.toString();
 };
 
-export const formatCurrency = (value: number): string => {
+export const formatCurrency = (value: number, options?: { decimals?: boolean }): string => {
+  const formatted = new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: options?.decimals === false ? 0 : 2,
+    maximumFractionDigits: options?.decimals === false ? 0 : 2,
+  }).format(value);
+  return formatted;
+};
+
+export const formatCurrencyNoDecimals = (value: number): string => {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
   }).format(value);
 };
 
