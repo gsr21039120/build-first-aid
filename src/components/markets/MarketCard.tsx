@@ -39,18 +39,18 @@ export function MarketCard({ market, onBuy, onBet, onStore, onStake }: MarketCar
           <span className="ml-auto text-muted-foreground text-xs">{market.category}</span>
         </div>
 
-        {/* Artist Photo + Info */}
+        {/* Album Cover + Info */}
         <div className="flex items-center gap-3 p-4">
           <div className="relative">
-            {artist?.image_url ? (
+            {market.cover_url ? (
               <img 
-                src={artist.image_url} 
-                alt={artist.name}
+                src={market.cover_url} 
+                alt={market.title}
                 className="w-14 h-14 rounded-xl object-cover shadow-lg"
               />
             ) : (
               <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-2xl font-bold text-primary-foreground shadow-lg">
-                {artist?.name?.[0] || 'M'}
+                {market.title?.[0] || 'M'}
               </div>
             )}
             {artist?.verified && (
