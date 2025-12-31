@@ -97,9 +97,17 @@ export function BuyModal({ market, open, onOpenChange }: BuyModalProps) {
 
         <div className="space-y-4">
           <div className="flex items-center gap-4 p-4 bg-secondary rounded-lg">
-            <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-xl font-bold text-primary-foreground">
-              {market.artists?.name?.[0] || 'M'}
-            </div>
+            {market.cover_url ? (
+              <img 
+                src={market.cover_url} 
+                alt={market.title}
+                className="w-12 h-12 rounded-lg object-cover"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-xl font-bold text-primary-foreground">
+                {market.title?.[0] || 'M'}
+              </div>
+            )}
             <div className="flex-1">
               <p className="text-foreground font-medium">{market.title}</p>
               <div className="flex items-center gap-2">
