@@ -3,16 +3,6 @@ import { CatalogCard } from '@/components/markets/CatalogCard';
 import { supabase } from '@/integrations/supabase/client';
 import { CatalogToken } from '@/lib/types';
 
-// Mapeamento de imagens de capa para cada catálogo (usando capas de artistas representativos)
-const catalogCoverImages: Record<string, string> = {
-  'TRAP': '/covers/o_bagulho_e_trap_ii.jpg',
-  'FUNK': '/covers/vai_tomando.jpg',
-  'DEREK': '/covers/u.jpg',
-  'TRAPBR': '/covers/quadrilha_do_g8.jpg',
-  'UNDGND': '/covers/calzone_tapes_3.jpg',
-  'PROD': '/covers/murda_dance.jpg',
-};
-
 export default function Catalogs() {
   const [catalogs, setCatalogs] = useState<CatalogToken[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,13 +28,7 @@ export default function Catalogs() {
           </div>
         ) : (
           <div className="grid md:grid-cols-3 gap-6">
-            {catalogs.map((catalog) => (
-              <CatalogCard 
-                key={catalog.id} 
-                catalog={catalog} 
-                coverImage={catalogCoverImages[catalog.symbol]}
-              />
-            ))}
+            {catalogs.map((catalog) => <CatalogCard key={catalog.id} catalog={catalog} />)}
           </div>
         )}
       </main>
