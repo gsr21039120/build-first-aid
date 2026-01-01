@@ -3,9 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
-import { formatCurrency } from '@/lib/formatters';
 import { Search, Menu, X, Power, ChevronDown } from 'lucide-react';
 import { FFTokenBadge } from '@/components/ff/FFTokenBadge';
+import { MegaMenu } from './MegaMenu';
+import { MAIN_NAV, CATEGORY_MENUS } from '@/lib/navigation';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,72 +15,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 
 interface HeaderProps {
   maintenanceMode: boolean;
   onToggleMaintenance: () => void;
 }
-
-const categories = [
-  {
-    label: 'Música',
-    path: '/music',
-    icon: '🎵',
-    submenu: [
-      { path: '/music', label: 'Mercados', icon: '📊' },
-      { path: '/catalogs', label: 'Catálogos', icon: '💿' },
-      { path: '/artists', label: 'Artistas', icon: '🎤' },
-    ]
-  },
-  {
-    label: 'Esportes',
-    path: '/sports',
-    icon: '⚽',
-    submenu: [
-      { path: '/sports', label: 'Mercados', icon: '📊' },
-      { path: '/sports?sub=atletas', label: 'Atletas', icon: '🏃' },
-      { path: '/sports?sub=times', label: 'Times', icon: '🏆' },
-    ]
-  },
-  {
-    label: 'Cinema/TV',
-    path: '/cinema',
-    icon: '🎬',
-    submenu: [
-      { path: '/cinema', label: 'Mercados', icon: '📊' },
-      { path: '/cinema?sub=filmes', label: 'Filmes', icon: '🎥' },
-      { path: '/cinema?sub=series', label: 'Séries', icon: '📺' },
-    ]
-  },
-  {
-    label: 'Games',
-    path: '/games',
-    icon: '🎮',
-    submenu: [
-      { path: '/games', label: 'Mercados', icon: '📊' },
-      { path: '/games?sub=studios', label: 'Estúdios', icon: '🏢' },
-      { path: '/games?sub=titulos', label: 'Títulos', icon: '🕹️' },
-    ]
-  },
-  {
-    label: 'Literatura',
-    path: '/literature',
-    icon: '📚',
-    submenu: [
-      { path: '/literature', label: 'Mercados', icon: '📊' },
-      { path: '/literature?sub=autores', label: 'Autores', icon: '✍️' },
-      { path: '/literature?sub=editoras', label: 'Editoras', icon: '🏛️' },
-    ]
-  },
-];
-
-const mainNav = [
-  { path: '/', label: 'Mercados', icon: '📊' },
-  { path: '/portfolio', label: 'Portfólio', icon: '📈' },
-  { path: '/store', label: 'Loja', icon: '🛒' },
-  { path: '/stake', label: 'Stake', icon: '💰' },
-  { path: '/learn', label: 'Aprender', icon: '🎓' },
-];
 
 export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
   const location = useLocation();
@@ -96,6 +42,7 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
     <header className="sticky top-0 z-50 glass border-b border-border">
       <div className="max-w-7xl mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
+          {/* Logo + Main Nav */}
           <div className="flex items-center gap-6">
             <Link to="/" className="flex items-center gap-1">
               <span className="text-2xl font-black text-foreground">Fan</span>
@@ -105,9 +52,9 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
 
             {/* Main Navigation */}
             <nav className="hidden lg:flex items-center gap-1">
-              {mainNav.map((item) => (
+              {MAIN_NAV.map((item) => (
                 <Link
-                  key={item.path}
+                  key={item.id}
                   to={item.path}
                   className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                     isActive(item.path)
@@ -122,41 +69,10 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
             </nav>
           </div>
 
-          {/* Categories Dropdown */}
-          <nav className="hidden md:flex items-center gap-1">
-            {categories.map((cat) => (
-              <DropdownMenu key={cat.path}>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={`gap-1 ${
-                      isActive(cat.path)
-                        ? 'bg-primary/20 text-primary'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <span>{cat.icon}</span>
-                    <span className="hidden xl:inline">{cat.label}</span>
-                    <ChevronDown className="w-3 h-3" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-48">
-                  <DropdownMenuLabel>{cat.icon} {cat.label}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {cat.submenu.map((sub) => (
-                    <DropdownMenuItem key={sub.path} asChild>
-                      <Link to={sub.path} className="flex items-center gap-2">
-                        <span>{sub.icon}</span>
-                        {sub.label}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ))}
-          </nav>
+          {/* Categories MegaMenu */}
+          <MegaMenu />
 
+          {/* Right Side */}
           <div className="flex items-center gap-3">
             <div className="hidden lg:flex items-center bg-secondary rounded-lg px-3 py-2 border border-border">
               <Search className="w-4 h-4 text-muted-foreground mr-2" />
@@ -203,10 +119,10 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
         {mobileMenuOpen && (
           <nav className="lg:hidden pt-4 pb-2 animate-slide-up space-y-2">
             {/* Main Nav Mobile */}
-            <div className="flex flex-wrap gap-1 pb-2 border-b border-border">
-              {mainNav.map((item) => (
+            <div className="flex flex-wrap gap-1 pb-3 border-b border-border">
+              {MAIN_NAV.map((item) => (
                 <Link
-                  key={item.path}
+                  key={item.id}
                   to={item.path}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
@@ -221,23 +137,42 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
               ))}
             </div>
             
-            {/* Categories Mobile */}
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              {categories.map((cat) => (
-                <Link
-                  key={cat.path}
-                  to={cat.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3 py-3 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
-                    isActive(cat.path)
-                      ? 'bg-primary/20 text-primary'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-                  }`}
-                >
-                  <span className="text-lg">{cat.icon}</span>
-                  {cat.label}
-                </Link>
-              ))}
+            {/* Categories Mobile - Accordion */}
+            <div className="pt-2">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 px-1">Categorias</p>
+              <Accordion type="single" collapsible className="w-full">
+                {CATEGORY_MENUS.map((category) => (
+                  <AccordionItem key={category.id} value={category.id} className="border-b-0">
+                    <AccordionTrigger className="py-3 px-3 hover:bg-secondary rounded-lg hover:no-underline">
+                      <span className="flex items-center gap-2 text-sm font-medium">
+                        <span>{category.icon}</span>
+                        {category.label}
+                      </span>
+                    </AccordionTrigger>
+                    <AccordionContent className="pl-6 pb-2">
+                      <div className="space-y-1">
+                        <Link
+                          to={category.path}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="block px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary"
+                        >
+                          Ver todos
+                        </Link>
+                        {category.children.slice(0, 5).map((child) => (
+                          <Link
+                            key={child.id}
+                            to={child.path || category.path}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary"
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
             </div>
           </nav>
         )}
