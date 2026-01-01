@@ -23,9 +23,8 @@ export interface CategoryMenuItem {
   children: MenuItem[];
 }
 
-// ============= MAIN NAVIGATION (Top Bar) =============
+// ============= MAIN NAVIGATION (Top Bar - Right Aligned) =============
 export const MAIN_NAV: MainNavItem[] = [
-  { id: 'home', label: 'Home', path: '/', icon: 'Home' },
   { id: 'portfolio', label: 'Portfólio', path: '/portfolio', icon: 'TrendingUp' },
   { id: 'learn', label: 'Aprenda', path: '/learn', icon: 'GraduationCap' },
   { id: 'friends', label: 'Amigos', path: '/friends', icon: 'Users' },
@@ -112,6 +111,15 @@ const musicMenu: CategoryMenuItem = {
             { id: 'artistas-asia', label: 'Ásia', path: '/artists?origin=internacional&country=asia' },
           ],
         },
+      ],
+    },
+    {
+      id: 'selos',
+      label: 'Selos/Gravadoras',
+      path: '/music/labels',
+      children: [
+        { id: 'selos-nacionais', label: 'Nacionais', path: '/music/labels?origin=nacional' },
+        { id: 'selos-internacionais', label: 'Internacionais', path: '/music/labels?origin=internacional' },
       ],
     },
   ],

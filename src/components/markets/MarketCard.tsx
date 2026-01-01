@@ -53,18 +53,25 @@ export function MarketCard({ market, onBuy, onBet, onStore, onStake }: MarketCar
                 {market.title?.[0] || 'M'}
               </div>
             )}
-            {artist?.verified && (
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="w-3 h-3 text-white" />
-              </div>
-            )}
           </div>
+          
+          {/* Artist Photo + Name */}
           <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              {artist?.image_url && (
+                <img 
+                  src={artist.image_url} 
+                  alt={artist.name}
+                  className="w-6 h-6 rounded-full object-cover border border-border"
+                />
+              )}
+              <p className="text-muted-foreground text-sm flex items-center gap-1">
+                {artist?.name}
+                {artist?.verified && <CheckCircle2 className="w-3 h-3 text-blue-500" />}
+              </p>
+            </div>
             <h3 className="text-foreground font-bold truncate">{market.title}</h3>
-            <p className="text-muted-foreground text-sm flex items-center gap-1">
-              {artist?.name}
-              {artist?.verified && <CheckCircle2 className="w-3 h-3 text-blue-500" />}
-            </p>
+            <p className="text-xs text-muted-foreground">{market.category}</p>
           </div>
           <div className="text-right">
             <p className={`text-lg font-bold ${pricePositive ? 'text-primary' : 'text-destructive'}`}>
