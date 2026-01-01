@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { MaintenanceOverlay } from "@/components/MaintenanceOverlay";
 import { Header } from "@/components/layout/Header";
-import { BottomNav } from "@/components/layout/BottomNav";
+import { CategoryNav } from "@/components/layout/CategoryNav";
 
 // Pages
 import Index from "./pages/Index";
@@ -43,13 +43,14 @@ const App = () => {
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <div className="min-h-screen bg-background pb-20">
+            <div className="min-h-screen bg-background">
               <Header 
                 maintenanceMode={maintenanceMode} 
                 onToggleMaintenance={() => setMaintenanceMode(!maintenanceMode)} 
               />
+              <CategoryNav />
               {maintenanceMode && <MaintenanceOverlay />}
-              <main className="max-w-7xl mx-auto px-4">
+              <main className="max-w-7xl mx-auto px-4 py-6">
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/auth" element={<Auth />} />
@@ -80,7 +81,6 @@ const App = () => {
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </main>
-              <BottomNav />
             </div>
           </BrowserRouter>
         </TooltipProvider>
