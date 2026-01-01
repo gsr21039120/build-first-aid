@@ -25,12 +25,12 @@ export interface CategoryMenuItem {
 
 // ============= MAIN NAVIGATION (Top Bar) =============
 export const MAIN_NAV: MainNavItem[] = [
-  { id: 'home', label: 'Home', path: '/', icon: '🏠' },
-  { id: 'portfolio', label: 'Portfólio', path: '/portfolio', icon: '📈' },
-  { id: 'learn', label: 'Aprenda', path: '/learn', icon: '🎓' },
-  { id: 'friends', label: 'Amigos', path: '/friends', icon: '👥' },
-  { id: 'store', label: 'Loja', path: '/store', icon: '🛒' },
-  { id: 'save', label: 'Poupe', path: '/stake', icon: '💰' },
+  { id: 'home', label: 'Home', path: '/', icon: 'Home' },
+  { id: 'portfolio', label: 'Portfólio', path: '/portfolio', icon: 'TrendingUp' },
+  { id: 'learn', label: 'Aprenda', path: '/learn', icon: 'GraduationCap' },
+  { id: 'friends', label: 'Amigos', path: '/friends', icon: 'Users' },
+  { id: 'store', label: 'Loja', path: '/store', icon: 'ShoppingBag' },
+  { id: 'save', label: 'Poupe', path: '/stake', icon: 'PiggyBank' },
 ];
 
 // ============= CATEGORY MENU (Cascade Dropdown) =============
@@ -39,7 +39,7 @@ export const MAIN_NAV: MainNavItem[] = [
 const musicMenu: CategoryMenuItem = {
   id: 'music',
   label: 'Música',
-  icon: '🎵',
+  icon: 'Music',
   path: '/music',
   children: [
     {
@@ -121,7 +121,7 @@ const musicMenu: CategoryMenuItem = {
 const eventsMenu: CategoryMenuItem = {
   id: 'events',
   label: 'Eventos',
-  icon: '🎪',
+  icon: 'CalendarDays',
   path: '/events',
   children: [
     {
@@ -164,7 +164,7 @@ const eventsMenu: CategoryMenuItem = {
 const sportsMenu: CategoryMenuItem = {
   id: 'sports',
   label: 'Esportes',
-  icon: '⚽',
+  icon: 'Trophy',
   path: '/sports',
   children: [
     {
@@ -1068,7 +1068,7 @@ const influencerCategories = [
 const influencersMenu: CategoryMenuItem = {
   id: 'influencers',
   label: 'Influenciadores',
-  icon: '📱',
+  icon: 'Sparkles',
   path: '/influencers',
   children: [
     {
@@ -1179,7 +1179,7 @@ const streamerCategories = [
 const podcastsMenu: CategoryMenuItem = {
   id: 'podcasts',
   label: 'Podcasts e Streamers',
-  icon: '🎙️',
+  icon: 'Mic',
   path: '/podcasts',
   children: [
     {
@@ -1251,7 +1251,7 @@ const cinemaGenres = ['Drama', 'Gospel', 'Documentárias', 'Suspense', 'Comédia
 const cinemaMenu: CategoryMenuItem = {
   id: 'cinema',
   label: 'Cinema/TV',
-  icon: '🎬',
+  icon: 'Film',
   path: '/cinema',
   children: [
     {
@@ -1327,7 +1327,7 @@ const cinemaMenu: CategoryMenuItem = {
 const gamesMenu: CategoryMenuItem = {
   id: 'games',
   label: 'Games',
-  icon: '🎮',
+  icon: 'Gamepad2',
   path: '/games',
   children: [
     {
@@ -1484,7 +1484,7 @@ const gamesMenu: CategoryMenuItem = {
 const literatureMenu: CategoryMenuItem = {
   id: 'literature',
   label: 'Literatura',
-  icon: '📚',
+  icon: 'BookOpen',
   path: '/literature',
   children: [
     {
