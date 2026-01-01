@@ -4,62 +4,7 @@ import { ChevronRight, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CATEGORY_MENUS, CategoryMenuItem, MenuItem } from '@/lib/navigation';
 import { Button } from '@/components/ui/button';
-
-interface SubMenuPanelProps {
-  items: MenuItem[];
-  onHover: (item: MenuItem | null) => void;
-  activeId: string | null;
-  level: number;
-}
-
-function SubMenuPanel({ items, onHover, activeId, level }: SubMenuPanelProps) {
-  return (
-    <div 
-      className={cn(
-        "absolute top-0 bg-popover border border-border rounded-lg shadow-xl py-2 min-w-[200px] z-50",
-        level === 1 ? "left-full ml-1" : "left-full ml-1"
-      )}
-    >
-      {items.map((item) => (
-        <div
-          key={item.id}
-          onMouseEnter={() => onHover(item)}
-          onMouseLeave={() => onHover(null)}
-          className="relative"
-        >
-          {item.path ? (
-            <Link
-              to={item.path}
-              className={cn(
-                "flex items-center justify-between px-4 py-2 text-sm transition-colors",
-                "hover:bg-accent hover:text-accent-foreground",
-                activeId === item.id && "bg-accent/50"
-              )}
-            >
-              <span>{item.label}</span>
-              {item.children && item.children.length > 0 && (
-                <ChevronRight className="w-4 h-4 ml-2 text-muted-foreground" />
-              )}
-            </Link>
-          ) : (
-            <div
-              className={cn(
-                "flex items-center justify-between px-4 py-2 text-sm cursor-default transition-colors",
-                "hover:bg-accent hover:text-accent-foreground",
-                activeId === item.id && "bg-accent/50"
-              )}
-            >
-              <span>{item.label}</span>
-              {item.children && item.children.length > 0 && (
-                <ChevronRight className="w-4 h-4 ml-2 text-muted-foreground" />
-              )}
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
+import { CategoryIcon } from './CategoryIcon';
 
 interface CategoryDropdownProps {
   category: CategoryMenuItem;
@@ -90,7 +35,6 @@ function CategoryDropdown({ category, isOpen, onOpenChange }: CategoryDropdownPr
     setHoveredItems((prev) => {
       const updated = [...prev];
       updated[level] = item;
-      // Clear deeper levels
       for (let i = level + 1; i < updated.length; i++) {
         updated[i] = null;
       }
@@ -108,13 +52,13 @@ function CategoryDropdown({ category, isOpen, onOpenChange }: CategoryDropdownPr
         variant="ghost"
         size="sm"
         className={cn(
-          "gap-1 text-sm font-medium",
+          "gap-1.5 text-sm font-medium",
           isActive
             ? "bg-primary/20 text-primary"
             : "text-muted-foreground hover:text-foreground"
         )}
       >
-        <span>{category.icon}</span>
+        <CategoryIcon name={category.icon} className="w-4 h-4" colored={!isActive} />
         <span className="hidden xl:inline">{category.label}</span>
         <ChevronDown className={cn("w-3 h-3 transition-transform", isOpen && "rotate-180")} />
       </Button>

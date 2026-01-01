@@ -3,29 +3,43 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
-import { Search, Menu, X, Power, ChevronDown } from 'lucide-react';
+import { 
+  Search, Menu, X, Power, 
+  Home, TrendingUp, GraduationCap, Users, ShoppingBag, PiggyBank 
+} from 'lucide-react';
 import { FFTokenBadge } from '@/components/ff/FFTokenBadge';
 import { MegaMenu } from './MegaMenu';
 import { MAIN_NAV, CATEGORY_MENUS } from '@/lib/navigation';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from '@/components/ui/dropdown-menu';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { CategoryIcon } from './CategoryIcon';
 
 interface HeaderProps {
   maintenanceMode: boolean;
   onToggleMaintenance: () => void;
 }
+
+const mainNavIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+  Home,
+  TrendingUp,
+  GraduationCap,
+  Users,
+  ShoppingBag,
+  PiggyBank,
+};
+
+const iconColors: Record<string, string> = {
+  Home: 'text-emerald-400',
+  TrendingUp: 'text-cyan-400',
+  GraduationCap: 'text-amber-400',
+  Users: 'text-violet-400',
+  ShoppingBag: 'text-rose-400',
+  PiggyBank: 'text-lime-400',
+};
 
 export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
   const location = useLocation();
@@ -52,20 +66,27 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
 
             {/* Main Navigation */}
             <nav className="hidden lg:flex items-center gap-1">
-              {MAIN_NAV.map((item) => (
-                <Link
-                  key={item.id}
-                  to={item.path}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                    isActive(item.path)
-                      ? 'bg-primary/20 text-primary'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-                  }`}
-                >
-                  <span className="mr-1">{item.icon}</span>
-                  {item.label}
-                </Link>
-              ))}
+              {MAIN_NAV.map((item) => {
+                const IconComponent = mainNavIcons[item.icon];
+                const colorClass = iconColors[item.icon] || 'text-primary';
+                
+                return (
+                  <Link
+                    key={item.id}
+                    to={item.path}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
+                      isActive(item.path)
+                        ? 'bg-primary/20 text-primary'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+                    }`}
+                  >
+                    {IconComponent && (
+                      <IconComponent className={`w-4 h-4 ${isActive(item.path) ? 'text-primary' : colorClass}`} />
+                    )}
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
           </div>
 
@@ -120,21 +141,28 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
           <nav className="lg:hidden pt-4 pb-2 animate-slide-up space-y-2">
             {/* Main Nav Mobile */}
             <div className="flex flex-wrap gap-1 pb-3 border-b border-border">
-              {MAIN_NAV.map((item) => (
-                <Link
-                  key={item.id}
-                  to={item.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                    isActive(item.path)
-                      ? 'bg-primary/20 text-primary'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-                  }`}
-                >
-                  <span className="mr-1">{item.icon}</span>
-                  {item.label}
-                </Link>
-              ))}
+              {MAIN_NAV.map((item) => {
+                const IconComponent = mainNavIcons[item.icon];
+                const colorClass = iconColors[item.icon] || 'text-primary';
+                
+                return (
+                  <Link
+                    key={item.id}
+                    to={item.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
+                      isActive(item.path)
+                        ? 'bg-primary/20 text-primary'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+                    }`}
+                  >
+                    {IconComponent && (
+                      <IconComponent className={`w-4 h-4 ${isActive(item.path) ? 'text-primary' : colorClass}`} />
+                    )}
+                    {item.label}
+                  </Link>
+                );
+              })}
             </div>
             
             {/* Categories Mobile - Accordion */}
@@ -145,7 +173,7 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
                   <AccordionItem key={category.id} value={category.id} className="border-b-0">
                     <AccordionTrigger className="py-3 px-3 hover:bg-secondary rounded-lg hover:no-underline">
                       <span className="flex items-center gap-2 text-sm font-medium">
-                        <span>{category.icon}</span>
+                        <CategoryIcon name={category.icon} className="w-4 h-4" />
                         {category.label}
                       </span>
                     </AccordionTrigger>
