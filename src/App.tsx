@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { MaintenanceOverlay } from "@/components/MaintenanceOverlay";
 import { Header } from "@/components/layout/Header";
+import { BottomNav } from "@/components/layout/BottomNav";
 
 // Pages
 import Index from "./pages/Index";
@@ -42,40 +43,45 @@ const App = () => {
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <Header 
-              maintenanceMode={maintenanceMode} 
-              onToggleMaintenance={() => setMaintenanceMode(!maintenanceMode)} 
-            />
-            {maintenanceMode && <MaintenanceOverlay />}
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/auth" element={<Auth />} />
-              
-              {/* Category Routes */}
-              <Route path="/music" element={<Music />} />
-              <Route path="/sports" element={<Sports />} />
-              <Route path="/cinema" element={<Cinema />} />
-              <Route path="/games" element={<Games />} />
-              <Route path="/literature" element={<Literature />} />
-              <Route path="/events" element={<Events />} />
-              <Route path="/podcasts" element={<Podcasts />} />
-              <Route path="/influencers" element={<Influencers />} />
-              
-              {/* Feature Routes */}
-              <Route path="/stake" element={<Stake />} />
-              <Route path="/store" element={<Store />} />
-              <Route path="/learn" element={<Learn />} />
-              <Route path="/friends" element={<Friends />} />
-              
-              {/* Legacy Routes */}
-              <Route path="/catalogs" element={<Catalogs />} />
-              <Route path="/artists" element={<Artists />} />
-              <Route path="/portfolio" element={<Portfolio />} />
-              <Route path="/lancamentos" element={<Releases />} />
-              <Route path="/admin/import" element={<AdminImport />} />
-              
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <div className="min-h-screen bg-background pb-20">
+              <Header 
+                maintenanceMode={maintenanceMode} 
+                onToggleMaintenance={() => setMaintenanceMode(!maintenanceMode)} 
+              />
+              {maintenanceMode && <MaintenanceOverlay />}
+              <main className="max-w-7xl mx-auto px-4">
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/auth" element={<Auth />} />
+                  
+                  {/* Category Routes */}
+                  <Route path="/music" element={<Music />} />
+                  <Route path="/sports" element={<Sports />} />
+                  <Route path="/cinema" element={<Cinema />} />
+                  <Route path="/games" element={<Games />} />
+                  <Route path="/literature" element={<Literature />} />
+                  <Route path="/events" element={<Events />} />
+                  <Route path="/podcasts" element={<Podcasts />} />
+                  <Route path="/influencers" element={<Influencers />} />
+                  
+                  {/* Feature Routes */}
+                  <Route path="/stake" element={<Stake />} />
+                  <Route path="/store" element={<Store />} />
+                  <Route path="/learn" element={<Learn />} />
+                  <Route path="/friends" element={<Friends />} />
+                  
+                  {/* Legacy Routes */}
+                  <Route path="/catalogs" element={<Catalogs />} />
+                  <Route path="/artists" element={<Artists />} />
+                  <Route path="/portfolio" element={<Portfolio />} />
+                  <Route path="/lancamentos" element={<Releases />} />
+                  <Route path="/admin/import" element={<AdminImport />} />
+                  
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </main>
+              <BottomNav />
+            </div>
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>
