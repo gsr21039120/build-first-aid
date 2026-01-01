@@ -22,6 +22,10 @@ import Learn from "./pages/Learn";
 import Catalogs from "./pages/Catalogs";
 import Artists from "./pages/Artists";
 import Portfolio from "./pages/Portfolio";
+import Friends from "./pages/Friends";
+import Events from "./pages/Events";
+import Podcasts from "./pages/Podcasts";
+import Influencers from "./pages/Influencers";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -51,11 +55,15 @@ const App = () => {
               <Route path="/cinema" element={<Cinema />} />
               <Route path="/games" element={<Games />} />
               <Route path="/literature" element={<Literature />} />
+              <Route path="/events" element={<Events />} />
+              <Route path="/podcasts" element={<Podcasts />} />
+              <Route path="/influencers" element={<Influencers />} />
               
               {/* Feature Routes */}
               <Route path="/stake" element={<Stake />} />
               <Route path="/store" element={<Store />} />
               <Route path="/learn" element={<Learn />} />
+              <Route path="/friends" element={<Friends />} />
               
               {/* Legacy Routes */}
               <Route path="/catalogs" element={<Catalogs />} />
