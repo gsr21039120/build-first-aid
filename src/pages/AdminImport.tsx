@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
-import { Upload, FileJson, CheckCircle2, XCircle, AlertTriangle, Loader2 } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Upload, FileJson, CheckCircle2, XCircle, AlertTriangle, Loader2, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -53,6 +53,15 @@ export default function AdminImport() {
   const [importing, setImporting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<ImportResult | null>(null);
+  const [preloadedData, setPreloadedData] = useState<{ artistas: ArtistData[]; musicas: MusicData[] } | null>(null);
+
+  // Load the pre-bundled JSON on mount
+  useEffect(() => {
+    fetch('/data/fanfuel_database_completo.json')
+      .then(res => res.json())
+      .then(data => setPreloadedData(data))
+      .catch(() => {});
+  }, []);
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
@@ -68,9 +77,7 @@ export default function AdminImport() {
     }
   };
 
-  const processImport = async () => {
-    if (!file) return;
-
+  const processImport = async (dataSource: 'file' | 'preloaded' = 'file') => {
     setImporting(true);
     setProgress(0);
     setResult(null);
@@ -84,91 +91,92 @@ export default function AdminImport() {
     };
 
     try {
-      const fileContent = await file.text();
-      const data = JSON.parse(fileContent);
+      let data: { artistas: ArtistData[]; musicas: MusicData[] };
+
+      if (dataSource === 'preloaded' && preloadedData) {
+        data = preloadedData;
+      } else if (file) {
+        const fileContent = await file.text();
+        data = JSON.parse(fileContent);
+      } else {
+        throw new Error('Nenhum dado disponível para importar');
+      }
 
       const artistas: ArtistData[] = data.artistas || [];
       const musicas: MusicData[] = data.musicas || [];
       const total = artistas.length + musicas.length;
       let processed = 0;
 
-      // Map spotify_id to UUID for linking
-      const artistIdMap: Record<string, string> = {};
+      // Import artists in batches
+      const artistBatchSize = 10;
+      for (let i = 0; i < artistas.length; i += artistBatchSize) {
+        const batch = artistas.slice(i, i + artistBatchSize);
+        const records = batch.map(artista => ({
+          nome: artista.nome,
+          spotify_id: artista.spotify_id || null,
+          spotify_url: artista.spotify_url || null,
+          genero_principal: mapGenero(artista.genero_principal) as any,
+          origem: (artista.origem === 'internacional' ? 'internacional' : 'nacional') as any,
+          regiao: artista.regiao || null,
+          geracao: mapGeracao(artista.geracao) as any,
+          tipo_criador: mapTipoCriador(artista.tipo_criador || artista.tipo) as any,
+          generos: artista.generos || [],
+          popularidade: artista.popularidade || 0,
+          seguidores: artista.seguidores || 0,
+          imagem_url: artista.imagem_url || null,
+          bio: artista.bio || null,
+          status: 'ativo' as any,
+          verified: false,
+        }));
 
-      // Import artists
-      for (const artista of artistas) {
-        try {
-          const artistRecord = {
-            nome: artista.nome,
-            spotify_id: artista.spotify_id || null,
-            spotify_url: artista.spotify_url || null,
-            genero_principal: mapGenero(artista.genero_principal) as any,
-            origem: (artista.origem === 'internacional' ? 'internacional' : 'nacional') as any,
-            regiao: artista.regiao || null,
-            geracao: mapGeracao(artista.geracao) as any,
-            tipo_criador: mapTipoCriador(artista.tipo_criador || artista.tipo) as any,
-            generos: artista.generos || [],
-            popularidade: artista.popularidade || 0,
-            seguidores: artista.seguidores || 0,
-            imagem_url: artista.imagem_url || null,
-            bio: artista.bio || null,
-            status: 'ativo' as any,
-            verified: false,
-          };
+        const { error } = await supabase
+          .from('fanfuel_artistas')
+          .upsert(records, { onConflict: 'spotify_id' });
 
-          const { data: inserted, error } = await supabase
-            .from('fanfuel_artistas')
-            .upsert([artistRecord], { onConflict: 'spotify_id' })
-            .select('id, spotify_id')
-            .maybeSingle();
-
-          if (error) throw error;
-          
-          if (inserted && artista.spotify_id) {
-            artistIdMap[artista.spotify_id] = inserted.id;
-          }
-          importResult.artistasImportados++;
-        } catch (err: any) {
-          importResult.artistasFalharam++;
-          importResult.erros.push(`Artista "${artista.nome}": ${err.message}`);
+        if (error) {
+          importResult.artistasFalharam += batch.length;
+          importResult.erros.push(`Batch artistas ${i}-${i + batch.length}: ${error.message}`);
+        } else {
+          importResult.artistasImportados += batch.length;
         }
 
-        processed++;
+        processed += batch.length;
         setProgress(Math.round((processed / total) * 100));
       }
 
-      // Import songs
-      for (const musica of musicas) {
-        try {
-          const musicRecord = {
-            nome: musica.nome,
-            spotify_id: musica.spotify_id || null,
-            spotify_url: musica.spotify_url || null,
-            tipo_lancamento: mapTipoLancamento(musica.tipo_lancamento) as any,
-            artistas: musica.artistas || [],
-            genero: mapGenero(musica.genero) as any,
-            data_lancamento: musica.data_lancamento || null,
-            popularidade: musica.popularidade || 0,
-            total_faixas: musica.total_faixas || 1,
-            tracklist: musica.tracklist || [],
-            imagem_url: musica.imagem_url || null,
-            label: musica.label || null,
-            status: 'ativo' as any,
-            is_lancamento: true,
-          };
+      // Import songs in batches
+      const musicBatchSize = 10;
+      for (let i = 0; i < musicas.length; i += musicBatchSize) {
+        const batch = musicas.slice(i, i + musicBatchSize);
+        const records = batch.map(musica => ({
+          nome: musica.nome,
+          spotify_id: musica.spotify_id || null,
+          spotify_url: musica.spotify_url || null,
+          tipo_lancamento: mapTipoLancamento(musica.tipo_lancamento) as any,
+          artistas: musica.artistas || [],
+          genero: mapGenero(musica.genero) as any,
+          data_lancamento: musica.data_lancamento || null,
+          popularidade: musica.popularidade || 0,
+          total_faixas: musica.total_faixas || 1,
+          tracklist: musica.tracklist || [],
+          imagem_url: musica.imagem_url || null,
+          label: musica.label || null,
+          status: 'ativo' as any,
+          is_lancamento: true,
+        }));
 
-          const { error } = await supabase
-            .from('fanfuel_musicas')
-            .upsert([musicRecord], { onConflict: 'spotify_id' });
+        const { error } = await supabase
+          .from('fanfuel_musicas')
+          .upsert(records, { onConflict: 'spotify_id' });
 
-          if (error) throw error;
-          importResult.musicasImportadas++;
-        } catch (err: any) {
-          importResult.musicasFalharam++;
-          importResult.erros.push(`Música "${musica.nome}": ${err.message}`);
+        if (error) {
+          importResult.musicasFalharam += batch.length;
+          importResult.erros.push(`Batch músicas ${i}-${i + batch.length}: ${error.message}`);
+        } else {
+          importResult.musicasImportadas += batch.length;
         }
 
-        processed++;
+        processed += batch.length;
         setProgress(Math.round((processed / total) * 100));
       }
 
@@ -248,6 +256,41 @@ export default function AdminImport() {
         </div>
 
         <div className="space-y-6">
+          {/* Quick Import from Preloaded Data */}
+          {preloadedData && (
+            <Card className="border-primary/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Download className="w-5 h-5 text-primary" />
+                  Importação Rápida
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground mb-4">
+                  Dados pré-carregados disponíveis: <strong>{preloadedData.artistas?.length || 0}</strong> artistas e <strong>{preloadedData.musicas?.length || 0}</strong> músicas
+                </p>
+                <Button 
+                  onClick={() => processImport('preloaded')} 
+                  disabled={importing}
+                  size="lg"
+                  className="gap-2"
+                >
+                  {importing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Importando...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-4 h-4" />
+                      Importar Dados Pré-carregados
+                    </>
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Upload Card */}
           <Card>
             <CardHeader>
@@ -287,7 +330,7 @@ export default function AdminImport() {
                     </span>
                   </div>
                   <Button 
-                    onClick={processImport} 
+                    onClick={() => processImport('file')} 
                     disabled={importing}
                     className="gap-2"
                   >
@@ -366,46 +409,6 @@ export default function AdminImport() {
               </CardContent>
             </Card>
           )}
-
-          {/* Instructions Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Formato do JSON</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <pre className="bg-secondary rounded-lg p-4 overflow-x-auto text-xs text-muted-foreground">
-{`{
-  "artistas": [
-    {
-      "nome": "Nome do Artista",
-      "spotify_id": "abc123",
-      "spotify_url": "https://open.spotify.com/artist/abc123",
-      "genero_principal": "trap_nacional",
-      "origem": "nacional",
-      "generos": ["trap", "hip hop"],
-      "popularidade": 75,
-      "seguidores": 500000,
-      "imagem_url": "https://i.scdn.co/image/xxx"
-    }
-  ],
-  "musicas": [
-    {
-      "nome": "Nome da Música",
-      "spotify_id": "xyz789",
-      "spotify_url": "https://open.spotify.com/album/xyz789",
-      "tipo_lancamento": "single",
-      "artistas": ["Artista 1", "Artista 2"],
-      "genero": "trap",
-      "data_lancamento": "2024-06-15",
-      "popularidade": 80,
-      "total_faixas": 1,
-      "imagem_url": "https://i.scdn.co/image/yyy"
-    }
-  ]
-}`}
-              </pre>
-            </CardContent>
-          </Card>
         </div>
       </main>
     </div>
