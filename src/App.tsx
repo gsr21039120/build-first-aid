@@ -26,6 +26,8 @@ import Friends from "./pages/Friends";
 import Events from "./pages/Events";
 import Podcasts from "./pages/Podcasts";
 import Influencers from "./pages/Influencers";
+import Releases from "./pages/Releases";
+import AdminImport from "./pages/AdminImport";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -69,6 +71,8 @@ const App = () => {
               <Route path="/catalogs" element={<Catalogs />} />
               <Route path="/artists" element={<Artists />} />
               <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="/lancamentos" element={<Releases />} />
+              <Route path="/admin/import" element={<AdminImport />} />
               
               <Route path="*" element={<NotFound />} />
             </Routes>

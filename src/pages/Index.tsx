@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Music, Trophy, Film, Gamepad2, BookOpen, TrendingUp, Flame, ArrowRight, Zap, Shield, Coins, Clock, Calendar } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -46,6 +47,7 @@ const categoryIcons = {
 };
 export default function Index() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [markets, setMarkets] = useState<MarketWithArtist[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<AssetCategory | null>(null);
@@ -114,11 +116,20 @@ export default function Index() {
               </div>
 
               <div className="flex flex-wrap gap-4">
-                <Button size="lg" className="bg-gradient-primary hover:opacity-90 text-primary-foreground font-semibold">
+                <Button 
+                  size="lg" 
+                  className="bg-gradient-primary hover:opacity-90 text-primary-foreground font-semibold"
+                  onClick={() => navigate(user ? '/portfolio' : '/auth')}
+                >
                   <Flame className="w-5 h-5 mr-2" />
                   Começar a Investir
                 </Button>
-                <Button size="lg" variant="outline" className="border-border">
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="border-border"
+                  onClick={() => navigate('/lancamentos')}
+                >
                   <ArrowRight className="w-5 h-5 mr-2" />
                   Ver Oportunidades
                 </Button>

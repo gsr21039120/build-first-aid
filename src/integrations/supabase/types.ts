@@ -137,6 +137,250 @@ export type Database = {
         }
         Relationships: []
       }
+      fanfuel_artistas: {
+        Row: {
+          bio: string | null
+          created_at: string
+          genero_principal: Database["public"]["Enums"]["genero_musical"] | null
+          generos: string[] | null
+          geracao: Database["public"]["Enums"]["geracao_artista"] | null
+          id: string
+          imagem_url: string | null
+          nome: string
+          origem: Database["public"]["Enums"]["origem_tipo"] | null
+          popularidade: number | null
+          regiao: string | null
+          seguidores: number | null
+          spotify_id: string | null
+          spotify_url: string | null
+          status: Database["public"]["Enums"]["status_ativo"] | null
+          tipo_criador: Database["public"]["Enums"]["tipo_criador"] | null
+          updated_at: string
+          verified: boolean | null
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          genero_principal?:
+            | Database["public"]["Enums"]["genero_musical"]
+            | null
+          generos?: string[] | null
+          geracao?: Database["public"]["Enums"]["geracao_artista"] | null
+          id?: string
+          imagem_url?: string | null
+          nome: string
+          origem?: Database["public"]["Enums"]["origem_tipo"] | null
+          popularidade?: number | null
+          regiao?: string | null
+          seguidores?: number | null
+          spotify_id?: string | null
+          spotify_url?: string | null
+          status?: Database["public"]["Enums"]["status_ativo"] | null
+          tipo_criador?: Database["public"]["Enums"]["tipo_criador"] | null
+          updated_at?: string
+          verified?: boolean | null
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          genero_principal?:
+            | Database["public"]["Enums"]["genero_musical"]
+            | null
+          generos?: string[] | null
+          geracao?: Database["public"]["Enums"]["geracao_artista"] | null
+          id?: string
+          imagem_url?: string | null
+          nome?: string
+          origem?: Database["public"]["Enums"]["origem_tipo"] | null
+          popularidade?: number | null
+          regiao?: string | null
+          seguidores?: number | null
+          spotify_id?: string | null
+          spotify_url?: string | null
+          status?: Database["public"]["Enums"]["status_ativo"] | null
+          tipo_criador?: Database["public"]["Enums"]["tipo_criador"] | null
+          updated_at?: string
+          verified?: boolean | null
+        }
+        Relationships: []
+      }
+      fanfuel_musicas: {
+        Row: {
+          artista_principal_id: string | null
+          artistas: string[] | null
+          artistas_ids: string[] | null
+          created_at: string
+          data_lancamento: string | null
+          duracao_ms: number | null
+          explicito: boolean | null
+          genero: Database["public"]["Enums"]["genero_musical"] | null
+          id: string
+          imagem_url: string | null
+          is_lancamento: boolean | null
+          isrc: string | null
+          label: string | null
+          nome: string
+          popularidade: number | null
+          preview_url: string | null
+          spotify_id: string | null
+          spotify_url: string | null
+          status: Database["public"]["Enums"]["status_ativo"] | null
+          tipo_lancamento: Database["public"]["Enums"]["tipo_lancamento"] | null
+          tipo_venda: Database["public"]["Enums"]["tipo_venda"] | null
+          total_faixas: number | null
+          tracklist: Json | null
+          updated_at: string
+        }
+        Insert: {
+          artista_principal_id?: string | null
+          artistas?: string[] | null
+          artistas_ids?: string[] | null
+          created_at?: string
+          data_lancamento?: string | null
+          duracao_ms?: number | null
+          explicito?: boolean | null
+          genero?: Database["public"]["Enums"]["genero_musical"] | null
+          id?: string
+          imagem_url?: string | null
+          is_lancamento?: boolean | null
+          isrc?: string | null
+          label?: string | null
+          nome: string
+          popularidade?: number | null
+          preview_url?: string | null
+          spotify_id?: string | null
+          spotify_url?: string | null
+          status?: Database["public"]["Enums"]["status_ativo"] | null
+          tipo_lancamento?:
+            | Database["public"]["Enums"]["tipo_lancamento"]
+            | null
+          tipo_venda?: Database["public"]["Enums"]["tipo_venda"] | null
+          total_faixas?: number | null
+          tracklist?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          artista_principal_id?: string | null
+          artistas?: string[] | null
+          artistas_ids?: string[] | null
+          created_at?: string
+          data_lancamento?: string | null
+          duracao_ms?: number | null
+          explicito?: boolean | null
+          genero?: Database["public"]["Enums"]["genero_musical"] | null
+          id?: string
+          imagem_url?: string | null
+          is_lancamento?: boolean | null
+          isrc?: string | null
+          label?: string | null
+          nome?: string
+          popularidade?: number | null
+          preview_url?: string | null
+          spotify_id?: string | null
+          spotify_url?: string | null
+          status?: Database["public"]["Enums"]["status_ativo"] | null
+          tipo_lancamento?:
+            | Database["public"]["Enums"]["tipo_lancamento"]
+            | null
+          tipo_venda?: Database["public"]["Enums"]["tipo_venda"] | null
+          total_faixas?: number | null
+          tracklist?: Json | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fanfuel_musicas_artista_principal_id_fkey"
+            columns: ["artista_principal_id"]
+            isOneToOne: false
+            referencedRelation: "fanfuel_artistas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fanfuel_tokens: {
+        Row: {
+          ativo_id: string
+          ativo_tipo: Database["public"]["Enums"]["tipo_ativo_token"]
+          created_at: string
+          data_fim: string | null
+          data_inicio: string | null
+          deadline: string | null
+          holders_count: number | null
+          id: string
+          is_hot: boolean | null
+          is_new: boolean | null
+          is_trending: boolean | null
+          no_odds: number | null
+          nome_token: string
+          preco_unitario: number | null
+          prediction_question: string | null
+          revenue_share: number | null
+          simbolo: string
+          status: Database["public"]["Enums"]["status_ativo"] | null
+          supply_disponivel: number | null
+          supply_total: number | null
+          tipo_venda: Database["public"]["Enums"]["tipo_venda"] | null
+          total_volume: number | null
+          updated_at: string
+          volume_24h: number | null
+          yes_odds: number | null
+        }
+        Insert: {
+          ativo_id: string
+          ativo_tipo: Database["public"]["Enums"]["tipo_ativo_token"]
+          created_at?: string
+          data_fim?: string | null
+          data_inicio?: string | null
+          deadline?: string | null
+          holders_count?: number | null
+          id?: string
+          is_hot?: boolean | null
+          is_new?: boolean | null
+          is_trending?: boolean | null
+          no_odds?: number | null
+          nome_token: string
+          preco_unitario?: number | null
+          prediction_question?: string | null
+          revenue_share?: number | null
+          simbolo: string
+          status?: Database["public"]["Enums"]["status_ativo"] | null
+          supply_disponivel?: number | null
+          supply_total?: number | null
+          tipo_venda?: Database["public"]["Enums"]["tipo_venda"] | null
+          total_volume?: number | null
+          updated_at?: string
+          volume_24h?: number | null
+          yes_odds?: number | null
+        }
+        Update: {
+          ativo_id?: string
+          ativo_tipo?: Database["public"]["Enums"]["tipo_ativo_token"]
+          created_at?: string
+          data_fim?: string | null
+          data_inicio?: string | null
+          deadline?: string | null
+          holders_count?: number | null
+          id?: string
+          is_hot?: boolean | null
+          is_new?: boolean | null
+          is_trending?: boolean | null
+          no_odds?: number | null
+          nome_token?: string
+          preco_unitario?: number | null
+          prediction_question?: string | null
+          revenue_share?: number | null
+          simbolo?: string
+          status?: Database["public"]["Enums"]["status_ativo"] | null
+          supply_disponivel?: number | null
+          supply_total?: number | null
+          tipo_venda?: Database["public"]["Enums"]["tipo_venda"] | null
+          total_volume?: number | null
+          updated_at?: string
+          volume_24h?: number | null
+          yes_odds?: number | null
+        }
+        Relationships: []
+      }
       music_tokens: {
         Row: {
           artist_id: string
@@ -402,7 +646,28 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      genero_musical:
+        | "trap_nacional"
+        | "trap_internacional"
+        | "funk"
+        | "rap"
+        | "pagode"
+        | "piseiro"
+        | "afrobeats"
+        | "rnb"
+        | "eletronico"
+        | "pagodao"
+        | "jazz"
+        | "rock"
+        | "hip_hop"
+        | "outros"
+      geracao_artista: "rookie" | "1st_gen" | "2nd_gen"
+      origem_tipo: "nacional" | "internacional"
+      status_ativo: "ativo" | "inativo" | "pre_lancamento" | "encerrado"
+      tipo_ativo_token: "artista" | "musica"
+      tipo_criador: "artista" | "produtor" | "dupla" | "grupo"
+      tipo_lancamento: "single" | "ep" | "album"
+      tipo_venda: "mercado" | "privada"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -529,6 +794,30 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      genero_musical: [
+        "trap_nacional",
+        "trap_internacional",
+        "funk",
+        "rap",
+        "pagode",
+        "piseiro",
+        "afrobeats",
+        "rnb",
+        "eletronico",
+        "pagodao",
+        "jazz",
+        "rock",
+        "hip_hop",
+        "outros",
+      ],
+      geracao_artista: ["rookie", "1st_gen", "2nd_gen"],
+      origem_tipo: ["nacional", "internacional"],
+      status_ativo: ["ativo", "inativo", "pre_lancamento", "encerrado"],
+      tipo_ativo_token: ["artista", "musica"],
+      tipo_criador: ["artista", "produtor", "dupla", "grupo"],
+      tipo_lancamento: ["single", "ep", "album"],
+      tipo_venda: ["mercado", "privada"],
+    },
   },
 } as const

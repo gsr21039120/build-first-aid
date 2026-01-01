@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
 import { 
   Search, Menu, X, Power, 
-  Home, TrendingUp, GraduationCap, Users, ShoppingBag, PiggyBank 
+  TrendingUp, GraduationCap, Users, ShoppingBag, PiggyBank 
 } from 'lucide-react';
 import { FFTokenBadge } from '@/components/ff/FFTokenBadge';
 import { MegaMenu } from './MegaMenu';
@@ -24,7 +24,6 @@ interface HeaderProps {
 }
 
 const mainNavIcons: Record<string, React.ComponentType<{ className?: string }>> = {
-  Home,
   TrendingUp,
   GraduationCap,
   Users,
@@ -33,7 +32,6 @@ const mainNavIcons: Record<string, React.ComponentType<{ className?: string }>> 
 };
 
 const iconColors: Record<string, string> = {
-  Home: 'text-emerald-400',
   TrendingUp: 'text-cyan-400',
   GraduationCap: 'text-amber-400',
   Users: 'text-violet-400',
@@ -56,15 +54,21 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
     <header className="sticky top-0 z-50 glass border-b border-border">
       <div className="max-w-7xl mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
-          {/* Logo + Main Nav */}
-          <div className="flex items-center gap-6">
-            <Link to="/" className="flex items-center gap-1">
-              <span className="text-2xl font-black text-foreground">Fan</span>
-              <span className="text-2xl font-black text-primary">Fuel</span>
-              <span className="ml-2 bg-primary/20 text-primary text-xs px-2 py-0.5 rounded-full">BETA</span>
-            </Link>
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-1 flex-shrink-0">
+            <span className="text-2xl font-black text-foreground">Fan</span>
+            <span className="text-2xl font-black text-primary">Fuel</span>
+            <span className="ml-2 bg-primary/20 text-primary text-xs px-2 py-0.5 rounded-full">BETA</span>
+          </Link>
 
-            {/* Main Navigation */}
+          {/* Center: Categories MegaMenu */}
+          <div className="hidden lg:flex flex-1 justify-center mx-4">
+            <MegaMenu />
+          </div>
+
+          {/* Right Side: Main Nav + Actions */}
+          <div className="flex items-center gap-2">
+            {/* Main Navigation - Desktop */}
             <nav className="hidden lg:flex items-center gap-1">
               {MAIN_NAV.map((item) => {
                 const IconComponent = mainNavIcons[item.icon];
@@ -74,59 +78,59 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
                   <Link
                     key={item.id}
                     to={item.path}
-                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
+                    className={`px-2 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1 ${
                       isActive(item.path)
                         ? 'bg-primary/20 text-primary'
                         : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
                     }`}
                   >
                     {IconComponent && (
-                      <IconComponent className={`w-4 h-4 ${isActive(item.path) ? 'text-primary' : colorClass}`} />
+                      <IconComponent className={`w-3.5 h-3.5 ${isActive(item.path) ? 'text-primary' : colorClass}`} />
                     )}
                     {item.label}
                   </Link>
                 );
               })}
             </nav>
-          </div>
 
-          {/* Categories MegaMenu */}
-          <MegaMenu />
+            {/* Divider */}
+            <div className="hidden lg:block w-px h-6 bg-border mx-2" />
 
-          {/* Right Side */}
-          <div className="flex items-center gap-3">
-            <div className="hidden lg:flex items-center bg-secondary rounded-lg px-3 py-2 border border-border">
-              <Search className="w-4 h-4 text-muted-foreground mr-2" />
+            {/* Search */}
+            <div className="hidden xl:flex items-center bg-secondary rounded-lg px-2 py-1.5 border border-border">
+              <Search className="w-3.5 h-3.5 text-muted-foreground mr-1.5" />
               <Input
                 type="text"
                 placeholder="Buscar..."
-                className="bg-transparent border-0 text-foreground text-sm w-32 h-auto p-0 focus-visible:ring-0"
+                className="bg-transparent border-0 text-foreground text-xs w-24 h-auto p-0 focus-visible:ring-0"
               />
             </div>
 
+            {/* Maintenance Toggle */}
             <Button
               onClick={onToggleMaintenance}
               variant={maintenanceMode ? "destructive" : "outline"}
               size="sm"
-              className="gap-1 hidden sm:flex"
+              className="gap-1 hidden sm:flex h-7 px-2 text-xs"
             >
-              <Power className="w-4 h-4" />
-              <span className="hidden lg:inline">{maintenanceMode ? 'Ligado' : 'Desligado'}</span>
+              <Power className="w-3.5 h-3.5" />
             </Button>
 
+            {/* User Actions */}
             {user ? (
               <>
                 <FFTokenBadge amount={profile?.balance ?? 10000} size="sm" />
-                <Button onClick={() => signOut()} variant="outline" size="sm">
+                <Button onClick={() => signOut()} variant="outline" size="sm" className="h-7 px-2 text-xs">
                   Sair
                 </Button>
               </>
             ) : (
-              <Button onClick={() => navigate('/auth')} className="font-bold" size="sm">
+              <Button onClick={() => navigate('/auth')} className="font-bold h-7 px-3 text-xs" size="sm">
                 Entrar
               </Button>
             )}
 
+            {/* Mobile Menu Toggle */}
             <button
               className="lg:hidden text-foreground"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -167,7 +171,7 @@ export function Header({ maintenanceMode, onToggleMaintenance }: HeaderProps) {
             
             {/* Categories Mobile - Accordion */}
             <div className="pt-2">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 px-1">Categorias</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 px-1">Investimentos</p>
               <Accordion type="single" collapsible className="w-full">
                 {CATEGORY_MENUS.map((category) => (
                   <AccordionItem key={category.id} value={category.id} className="border-b-0">
