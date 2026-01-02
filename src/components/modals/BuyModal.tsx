@@ -134,7 +134,21 @@ export function BuyModal({ market, open, onOpenChange }: BuyModalProps) {
 
           <div>
             <Label>Quantidade</Label>
-            <div className="flex items-center gap-2 mt-1">
+            {/* Lot buttons */}
+            <div className="flex flex-wrap gap-2 mt-2 mb-2">
+              {[1, 10, 50, 100, 200, 500].map((lot) => (
+                <Button
+                  key={lot}
+                  variant={quantity === lot ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setQuantity(lot)}
+                  className="flex-1 min-w-[50px]"
+                >
+                  {lot}
+                </Button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 mt-2">
               <Button
                 variant="outline"
                 size="icon"
