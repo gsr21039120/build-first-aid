@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Music as MusicIcon, Flame, TrendingUp, Clock, Star, Lock } from 'lucide-react';
+import { Music as MusicIcon, Flame, TrendingUp, Clock, Star, Lock, ShoppingBag, Coins } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,9 @@ import { BuyModal } from '@/components/modals/BuyModal';
 import { BetModal } from '@/components/modals/BetModal';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate, Link } from 'react-router-dom';
+
+// Helper to get only first name
+const getFirstName = (fullName: string) => fullName.split(' ')[0];
 
 interface FanFuelMusica {
   id: string;
@@ -420,7 +423,7 @@ function MusicCard({ musica, onBuy, onBet, artistsMap }: MusicCardProps) {
           </div>
           
           <div className="flex-1 min-w-0">
-            {/* Artist name with photo */}
+            {/* Artist name with photo - only first name */}
             <div className="flex items-center gap-2 mb-1">
               {artistInfo?.imagem_url ? (
                 <img 
@@ -434,7 +437,7 @@ function MusicCard({ musica, onBuy, onBet, artistsMap }: MusicCardProps) {
                 </div>
               )}
               <p className="text-muted-foreground text-sm truncate flex items-center gap-1">
-                {musica.artistas?.join(', ') || 'Artista'}
+                {musica.artistas?.map(a => getFirstName(a)).join(', ') || 'Artista'}
                 {artistInfo?.verified && (
                   <span className="inline-flex items-center justify-center w-4 h-4 bg-blue-500 rounded-full text-[10px] text-white">✓</span>
                 )}
@@ -492,6 +495,22 @@ function MusicCard({ musica, onBuy, onBet, artistsMap }: MusicCardProps) {
               </Button>
             </>
           )}
+        </div>
+
+        {/* Store and Stake Links */}
+        <div className="grid grid-cols-2 gap-2 px-4 pb-3">
+          <Link to="/store" className="flex-1">
+            <Button variant="outline" size="sm" className="w-full">
+              <ShoppingBag className="w-4 h-4 mr-1" />
+              Store
+            </Button>
+          </Link>
+          <Link to="/stake" className="flex-1">
+            <Button variant="outline" size="sm" className="w-full">
+              <Coins className="w-4 h-4 mr-1" />
+              Stake
+            </Button>
+          </Link>
         </div>
 
         {/* Footer */}
