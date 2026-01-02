@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Music, Trophy, Film, Gamepad2, BookOpen, TrendingUp, Flame, ArrowRight, Zap, Shield, Coins, Clock, Calendar } from 'lucide-react';
+import { Music, Trophy, Film, Gamepad2, BookOpen, TrendingUp, Flame, ArrowRight, Zap, Shield, Coins, Clock, Calendar, Download } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -79,6 +79,20 @@ export default function Index() {
     ffTokenUSDTrend: 5
   };
   return <div className="min-h-screen bg-background">
+      {/* Botão de Download Temporário */}
+      <div className="bg-primary/10 border-b border-primary/30 py-3 px-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <span className="text-sm text-foreground">📦 Export JSON da plataforma disponível para download</span>
+          <a 
+            href="/data/fanfuel_platform_export.json" 
+            download="fanfuel_platform_export.json"
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+          >
+            <Download className="w-4 h-4" />
+            Baixar JSON
+          </a>
+        </div>
+      </div>
       <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Hero Section */}
         <section className="mb-16">
