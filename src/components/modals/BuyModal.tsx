@@ -24,7 +24,8 @@ export function BuyModal({ market, open, onOpenChange }: BuyModalProps) {
 
   if (!market) return null;
 
-  const total = quantity * market.token_price;
+  const tokenPrice = market.token_price ?? 15;
+  const total = quantity * tokenPrice;
   const canAfford = (profile?.balance ?? 0) >= total;
 
   const handleBuy = async () => {
@@ -46,7 +47,7 @@ export function BuyModal({ market, open, onOpenChange }: BuyModalProps) {
         token_type: 'music',
         music_token_id: market.id,
         quantity,
-        purchase_price: market.token_price,
+        purchase_price: tokenPrice,
       });
 
       if (holdingError) throw holdingError;
@@ -111,24 +112,24 @@ export function BuyModal({ market, open, onOpenChange }: BuyModalProps) {
             <div className="flex-1">
               <p className="text-foreground font-medium">{market.title}</p>
               <div className="flex items-center gap-2">
-                <Badge variant="secondary">{market.category}</Badge>
-                <span className="text-primary font-bold">{market.royalty_yield}</span>
+                <Badge variant="secondary">{market.category || 'Música'}</Badge>
+                <span className="text-primary font-bold">{market.royalty_yield || '2.5%'}</span>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center text-sm">
             <div className="bg-secondary rounded-lg p-2">
-              <p className="text-muted-foreground text-xs">Streams</p>
-              <p className="text-foreground font-bold">{formatNumber(market.spotify_plays)}</p>
+              <p className="text-muted-foreground text-xs">Popularidade</p>
+              <p className="text-foreground font-bold">{formatNumber(market.spotify_plays ?? 0)}</p>
             </div>
             <div className="bg-secondary rounded-lg p-2">
               <p className="text-muted-foreground text-xs">Holders</p>
-              <p className="text-foreground font-bold">{market.holders_count}</p>
+              <p className="text-foreground font-bold">{market.holders_count ?? 0}</p>
             </div>
             <div className="bg-secondary rounded-lg p-2">
-              <p className="text-muted-foreground text-xs">Royalty/mês</p>
-              <p className="text-primary font-bold">R$ {market.estimated_monthly_royalty.toFixed(2)}</p>
+              <p className="text-muted-foreground text-xs">Revenue Share</p>
+              <p className="text-primary font-bold">{(market.estimated_monthly_royalty ?? 2.5).toFixed(1)}%</p>
             </div>
           </div>
 
@@ -177,7 +178,7 @@ export function BuyModal({ market, open, onOpenChange }: BuyModalProps) {
           <div className="bg-secondary rounded-lg p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Preço unitário</span>
-              <span className="text-foreground">{formatCurrency(market.token_price)}</span>
+              <span className="text-foreground">{formatCurrency(tokenPrice)}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Quantidade</span>
