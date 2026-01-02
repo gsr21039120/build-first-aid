@@ -1,0 +1,389 @@
+{
+  "project": {
+    "name": "FanFuel",
+    "description": "Plataforma de investimento em tokens de artistas, música, esportes, cinema, games e literatura",
+    "stack": ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase", "Shadcn/UI"]
+  },
+  "database": {
+    "tables": {
+      "fanfuel_artistas": {
+        "description": "Tabela principal de artistas",
+        "columns": {
+          "id": "uuid (PK)",
+          "nome": "text (required)",
+          "spotify_id": "text (unique)",
+          "spotify_url": "text",
+          "genero_principal": "enum (trap_nacional, funk, rap, pagode, etc.)",
+          "origem": "enum (nacional, internacional)",
+          "regiao": "text",
+          "geracao": "enum (rookie, 1st_gen, 2nd_gen)",
+          "tipo_criador": "enum (artista, produtor, dupla, grupo)",
+          "popularidade": "integer (0-100)",
+          "seguidores": "integer",
+          "imagem_url": "text",
+          "bio": "text",
+          "generos": "text[]",
+          "verified": "boolean",
+          "status": "enum (ativo, inativo, pendente)"
+        }
+      },
+      "fanfuel_musicas": {
+        "description": "Tabela de músicas/lançamentos",
+        "columns": {
+          "id": "uuid (PK)",
+          "nome": "text (required)",
+          "spotify_id": "text (unique)",
+          "spotify_url": "text",
+          "artistas": "text[] (nomes dos artistas)",
+          "artista_principal_id": "uuid (FK -> fanfuel_artistas)",
+          "artistas_ids": "uuid[]",
+          "genero": "enum (trap_nacional, funk, rap, etc.)",
+          "tipo_lancamento": "enum (single, ep, album)",
+          "tipo_venda": "enum (mercado, privada)",
+          "data_lancamento": "date",
+          "popularidade": "integer (0-100)",
+          "total_faixas": "integer",
+          "tracklist": "jsonb",
+          "imagem_url": "text",
+          "label": "text",
+          "is_lancamento": "boolean",
+          "status": "enum (ativo, inativo, pendente)"
+        }
+      },
+      "fanfuel_tokens": {
+        "description": "Tokens de investimento vinculados a ativos",
+        "columns": {
+          "id": "uuid (PK)",
+          "nome_token": "text (required)",
+          "simbolo": "text (required)",
+          "ativo_tipo": "enum (musica, artista, evento, esporte, etc.)",
+          "ativo_id": "uuid (referência ao ativo)",
+          "supply_total": "integer",
+          "supply_disponivel": "integer",
+          "preco_unitario": "numeric",
+          "revenue_share": "numeric (percentual)",
+          "tipo_venda": "enum (mercado, privada)",
+          "is_hot": "boolean",
+          "is_trending": "boolean",
+          "is_new": "boolean",
+          "volume_24h": "numeric",
+          "holders_count": "integer",
+          "yes_odds": "integer (para apostas)",
+          "no_odds": "integer",
+          "deadline": "date",
+          "prediction_question": "text"
+        }
+      },
+      "profiles": {
+        "description": "Perfis de usuários",
+        "columns": {
+          "id": "uuid (PK)",
+          "user_id": "uuid (FK -> auth.users)",
+          "display_name": "text",
+          "avatar_url": "text",
+          "balance": "numeric (saldo em FF Token)",
+          "total_invested": "numeric",
+          "total_royalties_earned": "numeric"
+        }
+      },
+      "user_holdings": {
+        "description": "Posições/holdings dos usuários",
+        "columns": {
+          "id": "uuid (PK)",
+          "user_id": "uuid (FK)",
+          "music_token_id": "uuid",
+          "catalog_token_id": "uuid",
+          "quantity": "integer",
+          "purchase_price": "numeric",
+          "bet_amount": "numeric",
+          "bet_side": "text (yes/no)",
+          "token_type": "text"
+        }
+      },
+      "catalog_tokens": {
+        "description": "Índices/catálogos (ex: Trap Index, Funk Index)",
+        "columns": {
+          "id": "uuid (PK)",
+          "name": "text",
+          "symbol": "text",
+          "description": "text",
+          "artists": "text[]",
+          "tracks_count": "integer",
+          "aum": "numeric (assets under management)",
+          "token_price": "numeric",
+          "estimated_monthly_return": "numeric",
+          "risk": "text",
+          "yield": "text"
+        }
+      }
+    },
+    "enums": {
+      "genero_musical": ["trap_nacional", "trap_internacional", "funk", "rap", "pagode", "piseiro", "afrobeats", "rnb", "eletronico", "pagodao", "jazz", "rock", "hip_hop"],
+      "origem_tipo": ["nacional", "internacional"],
+      "geracao_artista": ["rookie", "1st_gen", "2nd_gen"],
+      "tipo_criador": ["artista", "produtor", "dupla", "grupo"],
+      "tipo_lancamento": ["single", "ep", "album"],
+      "tipo_venda": ["mercado", "privada"],
+      "status_ativo": ["ativo", "inativo", "pendente"],
+      "tipo_ativo": ["musica", "artista", "evento", "esporte", "influenciador", "podcast", "cinema", "game", "literatura"]
+    }
+  },
+  "categories": {
+    "musica": {
+      "label": "Música",
+      "icon": "Music",
+      "path": "/music",
+      "subcategories": {
+        "generos": ["Trap Nacional", "Trap Internacional", "Funk", "Rap", "Pagode", "Piseiro", "Afrobeats", "R&B", "Eletrônico"],
+        "origem": ["Nacional", "Internacional"],
+        "geracao": ["Rookies", "1ª Geração", "2ª Geração"]
+      }
+    },
+    "eventos": {
+      "label": "Eventos",
+      "icon": "Calendar",
+      "path": "/events",
+      "subcategories": ["Shows", "Festivais", "Tours", "Premiações"]
+    },
+    "esportes": {
+      "label": "Esportes",
+      "icon": "Trophy",
+      "path": "/sports",
+      "subcategories": ["Futebol", "MMA/UFC", "Boxe", "Basquete", "Vôlei", "Tênis", "Surf", "Skate", "eSports", "Olimpíadas"]
+    },
+    "influenciadores": {
+      "label": "Influenciadores",
+      "icon": "Users",
+      "path": "/influencers",
+      "subcategories": ["YouTube", "Instagram", "TikTok", "Twitch"]
+    },
+    "podcasts": {
+      "label": "Podcasts & Streamers",
+      "icon": "Mic",
+      "path": "/podcasts",
+      "subcategories": ["Podcasts", "Streamers", "Canais"]
+    },
+    "cinema": {
+      "label": "Cinema/TV",
+      "icon": "Film",
+      "path": "/cinema",
+      "subcategories": ["Filmes", "Séries", "Documentários", "Novelas", "Reality Shows"]
+    },
+    "games": {
+      "label": "Games",
+      "icon": "Gamepad2",
+      "path": "/games",
+      "subcategories": ["eSports", "Streamers", "Jogos", "Desenvolvedoras"]
+    },
+    "literatura": {
+      "label": "Literatura",
+      "icon": "BookOpen",
+      "path": "/literature",
+      "subcategories": ["Livros", "Autores", "Editoras", "Quadrinhos"]
+    }
+  },
+  "pages": {
+    "Index": {
+      "path": "/",
+      "description": "Landing page com hero, stats, features, upcoming releases e hot markets"
+    },
+    "Music": {
+      "path": "/music",
+      "description": "Listagem de músicas com filtros por gênero, ano, tipo. Tabs: Hot, Trending, Novidades"
+    },
+    "Artists": {
+      "path": "/artists",
+      "description": "Grid de artistas com foto, nome, gênero e seguidores"
+    },
+    "Releases": {
+      "path": "/releases",
+      "description": "Lançamentos musicais"
+    },
+    "Catalogs": {
+      "path": "/catalogs",
+      "description": "Índices/catálogos de investimento (Trap Index, Funk Index, etc.)"
+    },
+    "Events": {
+      "path": "/events",
+      "description": "Eventos, shows, festivais"
+    },
+    "Sports": {
+      "path": "/sports",
+      "description": "Atletas e eventos esportivos"
+    },
+    "Influencers": {
+      "path": "/influencers",
+      "description": "Influenciadores digitais"
+    },
+    "Podcasts": {
+      "path": "/podcasts",
+      "description": "Podcasts e streamers"
+    },
+    "Cinema": {
+      "path": "/cinema",
+      "description": "Filmes, séries, produções audiovisuais"
+    },
+    "Games": {
+      "path": "/games",
+      "description": "Games, eSports, streamers de jogos"
+    },
+    "Literature": {
+      "path": "/literature",
+      "description": "Livros, autores, editoras"
+    },
+    "Portfolio": {
+      "path": "/portfolio",
+      "description": "Portfolio do usuário com holdings e histórico"
+    },
+    "Store": {
+      "path": "/store",
+      "description": "Loja de produtos/merchandising"
+    },
+    "Stake": {
+      "path": "/stake",
+      "description": "Staking de FF Tokens"
+    },
+    "Learn": {
+      "path": "/learn",
+      "description": "Learn to Earn - aprenda e ganhe tokens"
+    },
+    "Friends": {
+      "path": "/friends",
+      "description": "Sistema de referral/amigos"
+    },
+    "Auth": {
+      "path": "/auth",
+      "description": "Login e cadastro"
+    },
+    "AdminImport": {
+      "path": "/admin/import",
+      "description": "Importação em massa de dados JSON"
+    }
+  },
+  "components": {
+    "layout": {
+      "Header": "Navbar principal com logo, busca, navegação e perfil",
+      "CategoryNav": "Menu secundário com categorias (Música, Eventos, etc.)",
+      "MegaMenu": "Menu dropdown expandido com subcategorias"
+    },
+    "markets": {
+      "MarketCard": "Card de mercado/token com preço, volume, odds",
+      "CatalogCard": "Card de catálogo/índice"
+    },
+    "artists": {
+      "ArtistCard": "Card de artista com foto, nome, stats"
+    },
+    "modals": {
+      "BuyModal": "Modal de compra de tokens",
+      "BetModal": "Modal de apostas (yes/no)"
+    },
+    "ff": {
+      "FFTokenBadge": "Badge mostrando saldo de FF Token"
+    }
+  },
+  "features": {
+    "investimento": {
+      "description": "Compra de tokens de ativos (músicas, artistas, etc.)",
+      "fields": ["preco_unitario", "supply_disponivel", "revenue_share"]
+    },
+    "apostas": {
+      "description": "Apostas em previsões (vai bater X streams?)",
+      "fields": ["prediction_question", "yes_odds", "no_odds", "deadline"]
+    },
+    "catalogos": {
+      "description": "Índices diversificados (Trap Index com vários artistas)",
+      "fields": ["artists[]", "aum", "yield", "risk"]
+    },
+    "staking": {
+      "description": "Stake de FF Tokens para ganhar recompensas"
+    },
+    "learn_to_earn": {
+      "description": "Aprenda sobre a plataforma e ganhe tokens"
+    },
+    "referral": {
+      "description": "Indique amigos e ganhe bônus"
+    }
+  },
+  "designSystem": {
+    "colors": {
+      "background": "hsl(240 10% 3.9%) - Preto profundo",
+      "foreground": "hsl(0 0% 98%) - Branco",
+      "primary": "hsl(142 76% 36%) - Verde vibrante",
+      "secondary": "hsl(240 3.7% 15.9%) - Cinza escuro",
+      "accent": "hsl(142 76% 36%) - Verde",
+      "muted": "hsl(240 3.7% 15.9%)",
+      "card": "hsl(240 10% 3.9%)",
+      "border": "hsl(240 3.7% 15.9%)"
+    },
+    "effects": {
+      "glassmorphism": "backdrop-blur-md bg-background/80",
+      "gradients": "bg-gradient-to-r from-primary/20 to-transparent",
+      "glow": "shadow-lg shadow-primary/20"
+    }
+  },
+  "dataExamples": {
+    "artista": {
+      "nome": "Raffa Moreira",
+      "spotify_id": "5nP2aBWfnQBC2mYqvLBKxv",
+      "genero_principal": "trap_nacional",
+      "origem": "nacional",
+      "regiao": "São Paulo",
+      "geracao": "1st_gen",
+      "popularidade": 75,
+      "seguidores": 2500000,
+      "imagem_url": "https://i.scdn.co/image/...",
+      "verified": true
+    },
+    "musica": {
+      "nome": "300 Nº 7",
+      "artistas": ["Raffa Moreira"],
+      "genero": "trap_nacional",
+      "tipo_lancamento": "album",
+      "tipo_venda": "mercado",
+      "popularidade": 80,
+      "total_faixas": 12,
+      "imagem_url": "/covers/300_no_7.jpg"
+    },
+    "token": {
+      "nome_token": "RAFFA",
+      "simbolo": "$RAFFA",
+      "ativo_tipo": "artista",
+      "preco_unitario": 25.00,
+      "revenue_share": 2.5,
+      "supply_total": 10000,
+      "is_hot": true,
+      "prediction_question": "Raffa vai bater 10M de streams em Janeiro?",
+      "yes_odds": 65,
+      "no_odds": 35
+    }
+  },
+  "fileStructure": {
+    "src/": {
+      "pages/": "Páginas da aplicação (Index, Music, Artists, etc.)",
+      "components/": {
+        "ui/": "Componentes Shadcn/UI base",
+        "layout/": "Header, CategoryNav, MegaMenu",
+        "markets/": "MarketCard, CatalogCard",
+        "artists/": "ArtistCard",
+        "modals/": "BuyModal, BetModal",
+        "ff/": "FFTokenBadge"
+      },
+      "lib/": {
+        "types.ts": "Tipos TypeScript do sistema",
+        "navigation.ts": "Estrutura de navegação completa",
+        "utils.ts": "Utilitários (cn, etc.)",
+        "formatters.ts": "Formatadores de valores"
+      },
+      "hooks/": "Custom hooks (useAuth, useMobile, useToast)",
+      "integrations/supabase/": "Cliente e tipos do Supabase"
+    },
+    "public/": {
+      "covers/": "Capas de álbuns/músicas",
+      "data/": "JSONs de dados"
+    },
+    "supabase/": {
+      "functions/": "Edge functions",
+      "migrations/": "Migrações do banco"
+    }
+  }
+}
