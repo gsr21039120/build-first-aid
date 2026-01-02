@@ -65,6 +65,7 @@ export default function Music() {
   const navigate = useNavigate();
   const [musicas, setMusicas] = useState<FanFuelMusica[]>([]);
   const [featuredArtists, setFeaturedArtists] = useState<FanFuelArtist[]>([]);
+  const [artistsMap, setArtistsMap] = useState<Record<string, FanFuelArtist>>({});
   const [loading, setLoading] = useState(true);
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState<string | null>(null);
@@ -75,6 +76,21 @@ export default function Music() {
 
   useEffect(() => {
     async function fetchData() {
+      // Fetch all artists to build a map for quick lookup
+      const { data: allArtists } = await supabase
+        .from('fanfuel_artistas')
+        .select('id, nome, imagem_url, popularidade, verified')
+        .eq('status', 'ativo');
+      
+      if (allArtists) {
+        const map: Record<string, FanFuelArtist> = {};
+        allArtists.forEach(artist => {
+          map[artist.nome.toLowerCase()] = artist;
+        });
+        setArtistsMap(map);
+        setFeaturedArtists(allArtists.sort((a, b) => (b.popularidade || 0) - (a.popularidade || 0)).slice(0, 10));
+      }
+
       // Fetch musics
       const { data: musicData } = await supabase
         .from('fanfuel_musicas')
@@ -83,16 +99,6 @@ export default function Music() {
         .order('popularidade', { ascending: false });
       
       if (musicData) setMusicas(musicData);
-
-      // Fetch featured artists
-      const { data: artistData } = await supabase
-        .from('fanfuel_artistas')
-        .select('id, nome, imagem_url, popularidade, verified')
-        .eq('status', 'ativo')
-        .order('popularidade', { ascending: false })
-        .limit(10);
-      
-      if (artistData) setFeaturedArtists(artistData);
       setLoading(false);
     }
     fetchData();
@@ -259,6 +265,7 @@ export default function Music() {
               onBuy={handleBuy} 
               onBet={handleBet}
               loading={loading}
+              artistsMap={artistsMap}
             />
           </TabsContent>
           
@@ -268,6 +275,7 @@ export default function Music() {
               onBuy={handleBuy} 
               onBet={handleBet}
               loading={loading}
+              artistsMap={artistsMap}
             />
           </TabsContent>
           
@@ -277,6 +285,7 @@ export default function Music() {
               onBuy={handleBuy} 
               onBet={handleBet}
               loading={loading}
+              artistsMap={artistsMap}
             />
           </TabsContent>
         </Tabs>
@@ -320,9 +329,10 @@ interface MusicGridProps {
   onBuy: (m: FanFuelMusica) => void;
   onBet: (m: FanFuelMusica) => void;
   loading: boolean;
+  artistsMap: Record<string, FanFuelArtist>;
 }
 
-function MusicGrid({ musicas, onBuy, onBet, loading }: MusicGridProps) {
+function MusicGrid({ musicas, onBuy, onBet, loading, artistsMap }: MusicGridProps) {
   if (loading) {
     return (
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -346,7 +356,7 @@ function MusicGrid({ musicas, onBuy, onBet, loading }: MusicGridProps) {
   return (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
       {musicas.map((musica) => (
-        <MusicCard key={musica.id} musica={musica} onBuy={onBuy} onBet={onBet} />
+        <MusicCard key={musica.id} musica={musica} onBuy={onBuy} onBet={onBet} artistsMap={artistsMap} />
       ))}
     </div>
   );
@@ -356,10 +366,15 @@ interface MusicCardProps {
   musica: FanFuelMusica;
   onBuy: (m: FanFuelMusica) => void;
   onBet: (m: FanFuelMusica) => void;
+  artistsMap: Record<string, FanFuelArtist>;
 }
 
-function MusicCard({ musica, onBuy, onBet }: MusicCardProps) {
+function MusicCard({ musica, onBuy, onBet, artistsMap }: MusicCardProps) {
   const isPrivateSale = musica.tipo_venda === 'privada';
+  
+  // Find artist info from the map
+  const mainArtistName = musica.artistas?.[0] || '';
+  const artistInfo = artistsMap[mainArtistName.toLowerCase()];
 
   return (
     <Card className="overflow-hidden hover:border-primary/40 transition-all group">
@@ -387,8 +402,9 @@ function MusicCard({ musica, onBuy, onBet }: MusicCardProps) {
           </Badge>
         </div>
 
-        {/* Cover + Info */}
+        {/* Cover + Artist Photo + Info */}
         <div className="flex items-center gap-3 p-4">
+          {/* Album Cover */}
           <div className="relative">
             {musica.imagem_url ? (
               <img 
@@ -404,9 +420,26 @@ function MusicCard({ musica, onBuy, onBet }: MusicCardProps) {
           </div>
           
           <div className="flex-1 min-w-0">
-            <p className="text-muted-foreground text-sm truncate">
-              {musica.artistas?.join(', ') || 'Artista'}
-            </p>
+            {/* Artist name with photo */}
+            <div className="flex items-center gap-2 mb-1">
+              {artistInfo?.imagem_url ? (
+                <img 
+                  src={artistInfo.imagem_url} 
+                  alt={mainArtistName}
+                  className="w-6 h-6 rounded-full object-cover border border-primary/30"
+                />
+              ) : (
+                <div className="w-6 h-6 rounded-full bg-primary/30 flex items-center justify-center text-xs font-bold text-primary-foreground">
+                  {mainArtistName[0] || '?'}
+                </div>
+              )}
+              <p className="text-muted-foreground text-sm truncate flex items-center gap-1">
+                {musica.artistas?.join(', ') || 'Artista'}
+                {artistInfo?.verified && (
+                  <span className="inline-flex items-center justify-center w-4 h-4 bg-blue-500 rounded-full text-[10px] text-white">✓</span>
+                )}
+              </p>
+            </div>
             <h3 className="text-foreground font-bold truncate">{musica.nome}</h3>
             <p className="text-xs text-muted-foreground capitalize">
               {genreLabels[musica.genero || ''] || musica.genero}
