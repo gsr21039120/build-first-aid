@@ -1,5 +1,6 @@
 import { Flame } from 'lucide-react';
 import { formatNumber } from '@/lib/formatters';
+import { FFIcon } from './FFIcon';
 
 interface FFTokenBadgeProps {
   amount: number;
@@ -15,14 +16,14 @@ export function FFTokenBadge({ amount, size = 'md', showIcon = true }: FFTokenBa
   };
 
   const iconSizes = {
-    sm: 'w-3 h-3',
-    md: 'w-4 h-4',
-    lg: 'w-5 h-5',
+    sm: 'xs' as const,
+    md: 'sm' as const,
+    lg: 'md' as const,
   };
 
   return (
-    <div className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-primary font-bold text-primary-foreground ${sizeClasses[size]}`}>
-      {showIcon && <Flame className={iconSizes[size]} />}
+    <div className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 font-bold text-white shadow-lg shadow-orange-500/20 ${sizeClasses[size]}`}>
+      {showIcon && <FFIcon size={iconSizes[size]} />}
       <span>{formatNumber(amount)} FF</span>
     </div>
   );
@@ -44,30 +45,38 @@ export function FFTokenDisplay({ brlPrice, brlTrend, usdPrice, usdTrend, amount,
   if (brlPrice !== undefined && usdPrice !== undefined) {
     return (
       <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center ff-pulse">
-            <span className="text-xs font-bold text-primary-foreground">FF</span>
+        <div className="flex items-center gap-3">
+          {/* Foguinho icon with glow effect */}
+          <div className="relative">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/30">
+              <Flame className="w-6 h-6 text-white" />
+            </div>
+            <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-green-500 border-2 border-background flex items-center justify-center">
+              <span className="text-[8px] text-white font-bold">↑</span>
+            </div>
           </div>
-          <div className="flex flex-col">
+          
+          <div className="flex flex-col gap-0.5">
+            {/* BRL Price */}
             <div className="flex items-center gap-2">
               <span className="text-lg font-bold text-foreground">
-                {brlPrice.toFixed(2)}
+                R$ {brlPrice.toFixed(2)}
               </span>
-              <span className="text-xs text-muted-foreground">FF / BRL</span>
               {brlTrend !== undefined && (
-                <span className={`text-xs font-medium ${brlTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
-                  {brlTrend >= 0 ? '+' : ''}{brlTrend}%
+                <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${brlTrend >= 0 ? 'bg-green-500/20 text-green-500' : 'bg-red-500/20 text-red-500'}`}>
+                  {brlTrend >= 0 ? '+' : ''}{brlTrend.toFixed(1)}%
                 </span>
               )}
             </div>
+            
+            {/* USD Price */}
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">
-                {usdPrice.toFixed(2)}
+                $ {usdPrice.toFixed(2)} USD
               </span>
-              <span className="text-xs text-muted-foreground">FF / USD</span>
               {usdTrend !== undefined && (
-                <span className={`text-xs font-medium ${usdTrend >= 0 ? 'text-success' : 'text-destructive'}`}>
-                  {usdTrend >= 0 ? '+' : ''}{usdTrend}%
+                <span className={`text-[10px] font-medium ${usdTrend >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                  {usdTrend >= 0 ? '+' : ''}{usdTrend.toFixed(1)}%
                 </span>
               )}
             </div>
@@ -86,15 +95,15 @@ export function FFTokenDisplay({ brlPrice, brlTrend, usdPrice, usdTrend, amount,
         </span>
       )}
       <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center ff-pulse">
-          <span className="text-xs font-bold text-primary-foreground">FF</span>
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/30">
+          <Flame className="w-5 h-5 text-white" />
         </div>
         <div className="flex flex-col">
           <span className="text-xl font-bold text-foreground">
-            {formatNumber(amount ?? 0)}
+            {formatNumber(amount ?? 0)} FF
           </span>
           {trend !== undefined && (
-            <span className={`text-xs font-medium ${trend >= 0 ? 'text-success' : 'text-destructive'}`}>
+            <span className={`text-xs font-semibold ${trend >= 0 ? 'text-green-500' : 'text-red-500'}`}>
               {trend >= 0 ? '+' : ''}{trend.toFixed(2)}%
             </span>
           )}

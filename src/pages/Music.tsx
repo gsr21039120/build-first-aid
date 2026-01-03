@@ -9,9 +9,38 @@ import { BuyModal } from '@/components/modals/BuyModal';
 import { BetModal } from '@/components/modals/BetModal';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate, Link } from 'react-router-dom';
+import { FFIcon } from '@/components/ff/FFIcon';
 
-// Helper to get only first name
-const getFirstName = (fullName: string) => fullName.split(' ')[0];
+// Map of MC/DJ prefixes to full names
+const ARTIST_NAME_CORRECTIONS: Record<string, string> = {
+  'MC GP': 'GP',
+  'Raffa': 'Raffa Moreira',
+  'Fab': 'Fab Godamn',
+  'Jovem': 'Jovem Dex',
+  'Tasha': 'Tasha & Tracie',
+  'LPT': 'LPT Zlatan',
+  'Major': 'Major RD',
+  'Derek': 'Derek',
+  'Yunk': 'Yunk Vino',
+  'Matuê': 'Matuê',
+  'Veigh': 'Veigh',
+};
+
+// Helper to get the correct display name for an artist
+const getDisplayName = (fullName: string) => {
+  // Check if we have a correction for this name
+  const corrected = ARTIST_NAME_CORRECTIONS[fullName];
+  if (corrected) return corrected;
+  
+  // For names starting with MC, DJ, etc - get the actual name part
+  const parts = fullName.split(' ');
+  if (parts.length > 1 && ['MC', 'DJ', 'MC,'].includes(parts[0])) {
+    return parts.slice(1).join(' ');
+  }
+  
+  // Otherwise return first name
+  return parts[0];
+};
 
 interface FanFuelMusica {
   id: string;
@@ -110,7 +139,11 @@ export default function Music() {
   // Filter musics
   const filteredMusicas = musicas.filter(m => {
     if (selectedGenre && m.genero !== selectedGenre) return false;
-    if (selectedYear && m.data_lancamento && !m.data_lancamento.startsWith(selectedYear)) return false;
+    // Year filter: if year is selected, music must have a release date that starts with that year
+    if (selectedYear) {
+      if (!m.data_lancamento) return false;
+      if (!m.data_lancamento.startsWith(selectedYear)) return false;
+    }
     if (selectedType && m.tipo_lancamento !== selectedType) return false;
     return true;
   });
@@ -385,13 +418,14 @@ function MusicCard({ musica, onBuy, onBet, artistsMap }: MusicCardProps) {
         {/* Badges */}
         <div className="flex items-center gap-2 px-4 pt-3 flex-wrap">
           {musica.popularidade && musica.popularidade >= 70 && (
-            <Badge variant="outline" className="bg-warning/20 text-warning border-warning/30">
-              🔥 HOT
+            <Badge variant="outline" className="bg-orange-500/20 text-orange-400 border-orange-500/30 gap-1">
+              <FFIcon size="xs" />
+              HOT
             </Badge>
           )}
           {musica.is_lancamento && (
             <Badge variant="outline" className="bg-primary/20 text-primary border-primary/30">
-              🆕 Novo
+              NOVO
             </Badge>
           )}
           {isPrivateSale && (
@@ -437,7 +471,7 @@ function MusicCard({ musica, onBuy, onBet, artistsMap }: MusicCardProps) {
                 </div>
               )}
               <p className="text-muted-foreground text-sm truncate flex items-center gap-1">
-                {musica.artistas?.map(a => getFirstName(a)).join(', ') || 'Artista'}
+                {musica.artistas?.map(a => getDisplayName(a)).join(', ') || 'Artista'}
                 {artistInfo?.verified && (
                   <span className="inline-flex items-center justify-center w-4 h-4 bg-blue-500 rounded-full text-[10px] text-white">✓</span>
                 )}
