@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronRight, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CATEGORY_MENUS, CategoryMenuItem, MenuItem } from '@/lib/navigation';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,6 @@ interface CategoryDropdownProps {
 }
 
 function CategoryDropdown({ category, isOpen, onOpenChange }: CategoryDropdownProps) {
-  const [hoveredItems, setHoveredItems] = useState<(MenuItem | null)[]>([null, null, null, null]);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const location = useLocation();
 
@@ -27,20 +26,22 @@ function CategoryDropdown({ category, isOpen, onOpenChange }: CategoryDropdownPr
   const handleMouseLeave = () => {
     timeoutRef.current = setTimeout(() => {
       onOpenChange(false);
-      setHoveredItems([null, null, null, null]);
     }, 150);
   };
 
-  const handleItemHover = (level: number, item: MenuItem | null) => {
-    setHoveredItems((prev) => {
-      const updated = [...prev];
-      updated[level] = item;
-      for (let i = level + 1; i < updated.length; i++) {
-        updated[i] = null;
-      }
-      return updated;
-    });
+  // Organize children into columns (max 4 columns with ~8 items each)
+  const organizeIntoColumns = (items: MenuItem[]) => {
+    const columns: MenuItem[][] = [];
+    const itemsPerColumn = Math.ceil(items.length / 4);
+    
+    for (let i = 0; i < items.length; i += itemsPerColumn) {
+      columns.push(items.slice(i, i + itemsPerColumn));
+    }
+    
+    return columns;
   };
+
+  const columns = organizeIntoColumns(category.children);
 
   return (
     <div
@@ -64,143 +65,90 @@ function CategoryDropdown({ category, isOpen, onOpenChange }: CategoryDropdownPr
       </Button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 pt-2 z-50">
-          <div className="bg-popover border border-border rounded-lg shadow-xl py-2 min-w-[220px]">
-            {category.children.map((item) => (
-              <div
-                key={item.id}
-                className="relative"
-                onMouseEnter={() => handleItemHover(0, item)}
-              >
-                {item.path ? (
-                  <Link
-                    to={item.path}
-                    className={cn(
-                      "flex items-center justify-between px-4 py-2.5 text-sm transition-colors",
-                      "hover:bg-accent hover:text-accent-foreground",
-                      hoveredItems[0]?.id === item.id && "bg-accent/50"
-                    )}
-                  >
-                    <span className="font-medium">{item.label}</span>
-                    {item.children && item.children.length > 0 && (
-                      <ChevronRight className="w-4 h-4 ml-2 text-muted-foreground" />
-                    )}
-                  </Link>
-                ) : (
-                  <div
-                    className={cn(
-                      "flex items-center justify-between px-4 py-2.5 text-sm cursor-default transition-colors",
-                      "hover:bg-accent hover:text-accent-foreground",
-                      hoveredItems[0]?.id === item.id && "bg-accent/50"
-                    )}
-                  >
-                    <span className="font-medium">{item.label}</span>
-                    {item.children && item.children.length > 0 && (
-                      <ChevronRight className="w-4 h-4 ml-2 text-muted-foreground" />
-                    )}
-                  </div>
-                )}
-
-                {/* Level 1 Submenu */}
-                {hoveredItems[0]?.id === item.id && item.children && item.children.length > 0 && (
-                  <div className="absolute top-0 left-full ml-1 bg-popover border border-border rounded-lg shadow-xl py-2 min-w-[200px] z-50">
-                    {item.children.map((subItem) => (
-                      <div
-                        key={subItem.id}
-                        className="relative"
-                        onMouseEnter={() => handleItemHover(1, subItem)}
-                      >
-                        {subItem.path ? (
-                          <Link
-                            to={subItem.path}
-                            className={cn(
-                              "flex items-center justify-between px-4 py-2 text-sm transition-colors",
-                              "hover:bg-accent hover:text-accent-foreground",
-                              hoveredItems[1]?.id === subItem.id && "bg-accent/50"
-                            )}
-                          >
-                            <span>{subItem.label}</span>
-                            {subItem.children && subItem.children.length > 0 && (
-                              <ChevronRight className="w-4 h-4 ml-2 text-muted-foreground" />
-                            )}
-                          </Link>
-                        ) : (
-                          <div
-                            className={cn(
-                              "flex items-center justify-between px-4 py-2 text-sm cursor-default transition-colors",
-                              "hover:bg-accent hover:text-accent-foreground",
-                              hoveredItems[1]?.id === subItem.id && "bg-accent/50"
-                            )}
-                          >
-                            <span>{subItem.label}</span>
-                            {subItem.children && subItem.children.length > 0 && (
-                              <ChevronRight className="w-4 h-4 ml-2 text-muted-foreground" />
-                            )}
-                          </div>
-                        )}
-
-                        {/* Level 2 Submenu */}
-                        {hoveredItems[1]?.id === subItem.id && subItem.children && subItem.children.length > 0 && (
-                          <div className="absolute top-0 left-full ml-1 bg-popover border border-border rounded-lg shadow-xl py-2 min-w-[200px] z-50">
-                            {subItem.children.map((subSubItem) => (
-                              <div
-                                key={subSubItem.id}
-                                className="relative"
-                                onMouseEnter={() => handleItemHover(2, subSubItem)}
-                              >
-                                {subSubItem.path ? (
-                                  <Link
-                                    to={subSubItem.path}
-                                    className={cn(
-                                      "flex items-center justify-between px-4 py-2 text-sm transition-colors",
-                                      "hover:bg-accent hover:text-accent-foreground",
-                                      hoveredItems[2]?.id === subSubItem.id && "bg-accent/50"
-                                    )}
-                                  >
-                                    <span>{subSubItem.label}</span>
-                                    {subSubItem.children && subSubItem.children.length > 0 && (
-                                      <ChevronRight className="w-4 h-4 ml-2 text-muted-foreground" />
-                                    )}
-                                  </Link>
-                                ) : (
-                                  <div
-                                    className={cn(
-                                      "flex items-center justify-between px-4 py-2 text-sm cursor-default transition-colors",
-                                      "hover:bg-accent hover:text-accent-foreground",
-                                      hoveredItems[2]?.id === subSubItem.id && "bg-accent/50"
-                                    )}
-                                  >
-                                    <span>{subSubItem.label}</span>
-                                    {subSubItem.children && subSubItem.children.length > 0 && (
-                                      <ChevronRight className="w-4 h-4 ml-2 text-muted-foreground" />
-                                    )}
-                                  </div>
-                                )}
-
-                                {/* Level 3 Submenu */}
-                                {hoveredItems[2]?.id === subSubItem.id && subSubItem.children && subSubItem.children.length > 0 && (
-                                  <div className="absolute top-0 left-full ml-1 bg-popover border border-border rounded-lg shadow-xl py-2 min-w-[200px] z-50">
-                                    {subSubItem.children.map((deepItem) => (
-                                      <Link
-                                        key={deepItem.id}
-                                        to={deepItem.path || '#'}
-                                        className="flex items-center px-4 py-2 text-sm transition-colors hover:bg-accent hover:text-accent-foreground"
-                                      >
-                                        {deepItem.label}
-                                      </Link>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
+        <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50">
+          {/* Large rectangle mega menu */}
+          <div className="bg-popover border border-border rounded-xl shadow-2xl p-6 min-w-[600px] max-w-[800px]">
+            {/* Header */}
+            <div className="flex items-center gap-3 mb-4 pb-3 border-b border-border">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <CategoryIcon name={category.icon} className="w-5 h-5" />
               </div>
-            ))}
+              <div>
+                <Link 
+                  to={category.path}
+                  className="font-semibold text-foreground hover:text-primary transition-colors"
+                >
+                  {category.label}
+                </Link>
+                <p className="text-xs text-muted-foreground">Explore todos os mercados</p>
+              </div>
+            </div>
+
+            {/* Grid layout - multiple columns */}
+            <div className="grid grid-cols-4 gap-6">
+              {columns.map((column, colIndex) => (
+                <div key={colIndex} className="space-y-1">
+                  {column.map((item) => (
+                    <div key={item.id}>
+                      {item.path ? (
+                        <Link
+                          to={item.path}
+                          className={cn(
+                            "block px-3 py-2 rounded-lg text-sm transition-colors",
+                            "hover:bg-accent hover:text-accent-foreground",
+                            "font-medium text-foreground/80"
+                          )}
+                        >
+                          {item.label}
+                        </Link>
+                      ) : (
+                        <div className="px-3 py-2">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            {item.label}
+                          </span>
+                        </div>
+                      )}
+                      
+                      {/* Show first level children if any */}
+                      {item.children && item.children.length > 0 && (
+                        <div className="ml-3 space-y-0.5">
+                          {item.children.slice(0, 5).map((child) => (
+                            <Link
+                              key={child.id}
+                              to={child.path || '#'}
+                              className="block px-2 py-1.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
+                            >
+                              {child.label}
+                            </Link>
+                          ))}
+                          {item.children.length > 5 && (
+                            <Link
+                              to={item.path || category.path}
+                              className="block px-2 py-1.5 text-xs text-primary hover:underline"
+                            >
+                              +{item.children.length - 5} mais...
+                            </Link>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            {/* Footer */}
+            <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">
+                {category.children.length} categorias disponíveis
+              </span>
+              <Link 
+                to={category.path}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Ver todos →
+              </Link>
+            </div>
           </div>
         </div>
       )}
