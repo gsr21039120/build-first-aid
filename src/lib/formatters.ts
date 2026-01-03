@@ -24,6 +24,18 @@ export const formatCurrencyNoDecimals = (value: number): string => {
   }).format(value);
 };
 
+export const formatToken = (
+  value: number | null | undefined,
+  options?: { decimals?: boolean; symbol?: string }
+): string => {
+  if (value == null) return '—';
+  const formatted = new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: options?.decimals === false ? 0 : 2,
+    maximumFractionDigits: options?.decimals === false ? 0 : 2,
+  }).format(value);
+  return `${formatted} ${options?.symbol ?? 'FF'}`;
+};
+
 export const formatPercent = (value: number): string => {
   const sign = value >= 0 ? '+' : '';
   return `${sign}${value.toFixed(1)}%`;

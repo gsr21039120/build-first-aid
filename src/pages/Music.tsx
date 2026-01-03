@@ -8,39 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { BuyModal } from '@/components/modals/BuyModal';
 import { BetModal } from '@/components/modals/BetModal';
 import { supabase } from '@/integrations/supabase/client';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { FFIcon } from '@/components/ff/FFIcon';
-
-// Map of MC/DJ prefixes to full names
-const ARTIST_NAME_CORRECTIONS: Record<string, string> = {
-  'MC GP': 'GP',
-  'Raffa': 'Raffa Moreira',
-  'Fab': 'Fab Godamn',
-  'Jovem': 'Jovem Dex',
-  'Tasha': 'Tasha & Tracie',
-  'LPT': 'LPT Zlatan',
-  'Major': 'Major RD',
-  'Derek': 'Derek',
-  'Yunk': 'Yunk Vino',
-  'Matuê': 'Matuê',
-  'Veigh': 'Veigh',
-};
-
-// Helper to get the correct display name for an artist
-const getDisplayName = (fullName: string) => {
-  // Check if we have a correction for this name
-  const corrected = ARTIST_NAME_CORRECTIONS[fullName];
-  if (corrected) return corrected;
-  
-  // For names starting with MC, DJ, etc - get the actual name part
-  const parts = fullName.split(' ');
-  if (parts.length > 1 && ['MC', 'DJ', 'MC,'].includes(parts[0])) {
-    return parts.slice(1).join(' ');
-  }
-  
-  // Otherwise return first name
-  return parts[0];
-};
+import { formatArtistsDisplay } from '@/lib/artistNames';
+import { formatToken } from '@/lib/formatters';
 
 interface FanFuelMusica {
   id: string;
@@ -91,10 +62,9 @@ const genreLabels: Record<string, string> = {
   hip_hop: 'Hip Hop',
 };
 
-const YEARS = ['2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018'];
+const YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018'];
 
 export default function Music() {
-  const navigate = useNavigate();
   const [musicas, setMusicas] = useState<FanFuelMusica[]>([]);
   const [featuredArtists, setFeaturedArtists] = useState<FanFuelArtist[]>([]);
   const [artistsMap, setArtistsMap] = useState<Record<string, FanFuelArtist>>({});
@@ -136,14 +106,24 @@ export default function Music() {
     fetchData();
   }, []);
 
+  const getYearFromDate = (dateStr: string) => {
+    const d = new Date(dateStr);
+    return Number.isNaN(d.getTime()) ? null : String(d.getFullYear());
+  };
+
   // Filter musics
-  const filteredMusicas = musicas.filter(m => {
+  const filteredMusicas = musicas.filter((m) => {
     if (selectedGenre && m.genero !== selectedGenre) return false;
-    // Year filter: if year is selected, music must have a release date that starts with that year
+
     if (selectedYear) {
-      if (!m.data_lancamento) return false;
-      if (!m.data_lancamento.startsWith(selectedYear)) return false;
+      // Muitos registros ainda não têm data_lancamento; nesse caso, usamos created_at
+      const year = m.data_lancamento
+        ? getYearFromDate(m.data_lancamento)
+        : getYearFromDate(m.created_at);
+
+      if (!year || year !== selectedYear) return false;
     }
+
     if (selectedType && m.tipo_lancamento !== selectedType) return false;
     return true;
   });
@@ -471,7 +451,7 @@ function MusicCard({ musica, onBuy, onBet, artistsMap }: MusicCardProps) {
                 </div>
               )}
               <p className="text-muted-foreground text-sm truncate flex items-center gap-1">
-                {musica.artistas?.map(a => getDisplayName(a)).join(', ') || 'Artista'}
+                {formatArtistsDisplay(musica.artistas)}
                 {artistInfo?.verified && (
                   <span className="inline-flex items-center justify-center w-4 h-4 bg-blue-500 rounded-full text-[10px] text-white">✓</span>
                 )}
@@ -492,8 +472,12 @@ function MusicCard({ musica, onBuy, onBet, artistsMap }: MusicCardProps) {
         {/* Price Info */}
         <div className="px-4 pb-3">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Preço:</span>
-            <span className="text-foreground font-bold">R$ 15,00/token</span>
+            <span className="text-muted-foreground">Preço (FF Token):</span>
+            <span className="text-foreground font-bold inline-flex items-center gap-1">
+              <FFIcon size="xs" />
+              {formatToken(15)}
+              <span className="text-muted-foreground">/token</span>
+            </span>
           </div>
           <div className="flex items-center justify-between text-sm mt-1">
             <span className="text-muted-foreground">Revenue Share:</span>
