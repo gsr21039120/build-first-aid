@@ -5,11 +5,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { MusicToken, Artist } from '@/lib/types';
-import { formatCurrency, formatNumber } from '@/lib/formatters';
+import { formatNumber, formatToken } from '@/lib/formatters';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Minus, Plus } from 'lucide-react';
+import { getArtistDisplayName } from '@/lib/artistNames';
 
 interface BuyModalProps {
   market: (MusicToken & { artists?: Artist }) | null;
@@ -92,7 +93,7 @@ export function BuyModal({ market, open, onOpenChange }: BuyModalProps) {
         <DialogHeader>
           <DialogTitle>Comprar Token</DialogTitle>
           <DialogDescription>
-            {market.title} - {market.artists?.name}
+            {market.title} - {market.artists?.name ? getArtistDisplayName(market.artists.name) : 'Artista'}
           </DialogDescription>
         </DialogHeader>
 
@@ -177,8 +178,8 @@ export function BuyModal({ market, open, onOpenChange }: BuyModalProps) {
 
           <div className="bg-secondary rounded-lg p-4 space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Preço unitário</span>
-              <span className="text-foreground">{formatCurrency(tokenPrice)}</span>
+              <span className="text-muted-foreground">Preço unitário (FF)</span>
+              <span className="text-foreground">{formatToken(tokenPrice)}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Quantidade</span>
@@ -186,12 +187,12 @@ export function BuyModal({ market, open, onOpenChange }: BuyModalProps) {
             </div>
             <div className="flex justify-between font-bold border-t border-border pt-2">
               <span>Total</span>
-              <span className="text-primary">{formatCurrency(total)}</span>
+              <span className="text-primary">{formatToken(total)}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">Seu saldo</span>
+              <span className="text-muted-foreground">Seu saldo (FF)</span>
               <span className={canAfford ? 'text-primary' : 'text-destructive'}>
-                {formatCurrency(profile?.balance ?? 0)}
+                {formatToken(profile?.balance ?? 0)}
               </span>
             </div>
           </div>

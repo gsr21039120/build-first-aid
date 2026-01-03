@@ -1,8 +1,10 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { FFIcon } from '@/components/ff/FFIcon';
 import { MusicToken, Artist } from '@/lib/types';
-import { formatNumber, formatPercent } from '@/lib/formatters';
+import { formatNumber, formatPercent, formatToken } from '@/lib/formatters';
+import { getArtistDisplayName } from '@/lib/artistNames';
 import { CheckCircle2, ShoppingBag, Coins } from 'lucide-react';
 
 interface MarketCardProps {
@@ -66,7 +68,7 @@ export function MarketCard({ market, onBuy, onBet, onStore, onStake }: MarketCar
                 />
               )}
               <p className="text-muted-foreground text-sm flex items-center gap-1">
-                {artist?.name}
+                {artist?.name ? getArtistDisplayName(artist.name) : ''}
                 {artist?.verified && <CheckCircle2 className="w-3 h-3 text-blue-500" />}
               </p>
             </div>
@@ -107,7 +109,10 @@ export function MarketCard({ market, onBuy, onBet, onStore, onStake }: MarketCar
             className="flex-1"
             size="sm"
           >
-            🎵 R$ {market.token_price.toFixed(0)}
+            <span className="inline-flex items-center gap-1">
+              <FFIcon size="xs" />
+              {formatToken(market.token_price, { decimals: false })}
+            </span>
           </Button>
           <Button
             onClick={(e) => { e.preventDefault(); onBet?.(market); }}
