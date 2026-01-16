@@ -536,11 +536,14 @@ export type Database = {
           catalog_token_id: string | null
           created_at: string
           description: string | null
+          fanfuel_musica_id: string | null
           id: string
           music_token_id: string | null
+          price_per_token: number | null
           quantity: number | null
           token_type: string
           transaction_type: string
+          type: string | null
           user_id: string
         }
         Insert: {
@@ -548,11 +551,14 @@ export type Database = {
           catalog_token_id?: string | null
           created_at?: string
           description?: string | null
+          fanfuel_musica_id?: string | null
           id?: string
           music_token_id?: string | null
+          price_per_token?: number | null
           quantity?: number | null
           token_type: string
           transaction_type: string
+          type?: string | null
           user_id: string
         }
         Update: {
@@ -560,11 +566,14 @@ export type Database = {
           catalog_token_id?: string | null
           created_at?: string
           description?: string | null
+          fanfuel_musica_id?: string | null
           id?: string
           music_token_id?: string | null
+          price_per_token?: number | null
           quantity?: number | null
           token_type?: string
           transaction_type?: string
+          type?: string | null
           user_id?: string
         }
         Relationships: [
@@ -573,6 +582,13 @@ export type Database = {
             columns: ["catalog_token_id"]
             isOneToOne: false
             referencedRelation: "catalog_tokens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_fanfuel_musica_id_fkey"
+            columns: ["fanfuel_musica_id"]
+            isOneToOne: false
+            referencedRelation: "fanfuel_musicas"
             referencedColumns: ["id"]
           },
           {
@@ -590,6 +606,7 @@ export type Database = {
           bet_side: string | null
           catalog_token_id: string | null
           created_at: string
+          fanfuel_musica_id: string | null
           id: string
           music_token_id: string | null
           purchase_price: number
@@ -602,6 +619,7 @@ export type Database = {
           bet_side?: string | null
           catalog_token_id?: string | null
           created_at?: string
+          fanfuel_musica_id?: string | null
           id?: string
           music_token_id?: string | null
           purchase_price: number
@@ -614,6 +632,7 @@ export type Database = {
           bet_side?: string | null
           catalog_token_id?: string | null
           created_at?: string
+          fanfuel_musica_id?: string | null
           id?: string
           music_token_id?: string | null
           purchase_price?: number
@@ -627,6 +646,13 @@ export type Database = {
             columns: ["catalog_token_id"]
             isOneToOne: false
             referencedRelation: "catalog_tokens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_holdings_fanfuel_musica_id_fkey"
+            columns: ["fanfuel_musica_id"]
+            isOneToOne: false
+            referencedRelation: "fanfuel_musicas"
             referencedColumns: ["id"]
           },
           {
